@@ -3,10 +3,13 @@ import {
   NANO_BANANA_ENDPOINT,
   NANO_BANANA_EDIT_ENDPOINT,
   extractFirstImageUrl,
-  pickErrorMessage,
   runQueuedModel,
   wait
 } from "./api302.mjs";
+import { api302Failure, has302Error, pickErrorMessage } from "./api302-errors.mjs";
+import { describeArkError } from "./ark-errors.mjs";
+import { customFailure } from "./custom-errors.mjs";
+import { describeKlingError, hasKlingError, klingFailure } from "./kling-errors.mjs";
 
 const POLL_MS = 1800;
 const KLING_REGIONS = {
@@ -53,8 +56,16 @@ async function fetchJson(fetchImpl, url, options, timeoutMs = 600000) {
     try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
     return { ok: response.ok, status: response.status, data };
   } catch (error) {
-    if (error.name === "AbortError") return { ok: false, status: 408, data: { error: "Request timeout" } };
-    return { ok: false, status: 500, data: { error: error.message } };
+    if (error.name === "AbortError") {
+      return { ok: false, status: 408, data: { error: "Request timeout" }, transportError: "timeout" };
+    }
+    const causeCode = error?.cause?.code || error?.code || "";
+    return {
+      ok: false,
+      status: 500,
+      data: { error: causeCode ? `${error.message} (${causeCode})` : error.message },
+      transportError: "network"
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -92,11 +103,10 @@ async function uploadReferenceFor302Edit(apiKey, dataUrl, fetchImpl) {
     ? response.data.data.trim()
     : typeof response.data?.data?.url === "string" ? response.data.data.url.trim() : "";
   if (!response.ok || Number(response.data?.code) !== 200 || !/^https?:\/\//i.test(uploaded)) {
-    return {
-      ok: false,
-      status: response.ok ? 502 : response.status,
-      data: { error: pickErrorMessage(response.data, "302 参考图上传失败") }
-    };
+    return api302Failure(response.ok ? 502 : response.status, response.data, {
+      hintStatus: response.status,
+      fallback: "请稍后重试。"
+    });
   }
   if (uploadedReferenceCache.size >= UPLOAD_CACHE_LIMIT) {
     uploadedReferenceCache.delete(uploadedReferenceCache.keys().next().value);
@@ -183,12 +193,13 @@ async function runSeedream302({ model, apiKey, prompt, aspectRatio, referenceDat
   const response = await fetchJson(fetchImpl, model.adapter.endpoint, {
     method: "POST", headers: authHeaders(apiKey), body: JSON.stringify(body)
   });
-  if (!response.ok) return { ok: false, status: response.status, data: response.data };
+  if (!response.ok) return api302Failure(response.status, response.data);
   const imageUrl = extractImageUrlDeep(response.data);
   const b64 = typeof response.data?.data?.[0]?.b64_json === "string" ? response.data.data[0].b64_json : "";
   if (b64) return { ok: true, status: 200, rawBuffer: Buffer.from(b64, "base64"), rawMime: "image/png", data: response.data };
   if (imageUrl) return { ok: true, status: 200, imageUrl, data: response.data };
-  return { ok: false, status: 502, data: { error: "Seedream 302 返回中没有图片" } };
+  if (has302Error(response.data)) return api302Failure(502, response.data, { hintStatus: 0 });
+  return { ok: false, status: 502, data: { error: "Seedream 302 返回中没有图片，请稍后重试。" } };
 }
 
 async function runSeedreamOfficial({ apiKey, prompt, aspectRatio, transparent, outputFormat, referenceDataUrl, poseReferenceDataUrl, lowestTier, fetchImpl }) {
@@ -206,14 +217,30 @@ async function runSeedreamOfficial({ apiKey, prompt, aspectRatio, transparent, o
   const response = await fetchJson(fetchImpl, "https://ark.cn-beijing.volces.com/api/v3/images/generations", {
     method: "POST", headers: authHeaders(apiKey), body: JSON.stringify(body)
   });
-  if (!response.ok) return { ok: false, status: response.status, data: response.data };
+  if (!response.ok) return arkFailure(response.status, response.data);
   const b64 = response.data?.data?.[0]?.b64_json;
   if (typeof b64 === "string" && b64) {
     return { ok: true, status: 200, rawBuffer: Buffer.from(b64, "base64"), rawMime: outputFormat === "jpeg" ? "image/jpeg" : "image/png", data: response.data };
   }
   const imageUrl = extractFirstImageUrl(response.data);
   if (imageUrl) return { ok: true, status: 200, imageUrl, data: response.data };
-  return { ok: false, status: 502, data: { error: "Seedream 官方返回中没有图片" } };
+  const upstreamError = Boolean(response.data?.error)
+    || (Array.isArray(response.data?.data) && response.data.data.some((item) => item?.error));
+  // A success status carrying an error payload is not a connectivity failure:
+  // do not use HTTP 502 as a hint when the upstream error code is unknown.
+  if (upstreamError) return arkFailure(502, response.data, 0);
+  return { ok: false, status: 502, data: { error: "Seedream 官方返回中没有图片，请重试或检查模型响应格式。" } };
+}
+
+function arkFailure(status, data, hintStatus = status) {
+  const described = describeArkError(data, hintStatus);
+  return {
+    ok: false,
+    status,
+    data: { error: described.message },
+    ...(described.code ? { errorCode: described.code } : {}),
+    ...(described.requestId ? { requestId: described.requestId } : {})
+  };
 }
 
 async function runKlingOfficial({
@@ -241,16 +268,31 @@ async function runKlingOfficial({
       options: { watermark_info: { enabled: false } }
     })
   });
-  if (!submit.ok) return { ok: false, status: submit.status, data: submit.data };
+  if (!submit.ok || hasKlingError(submit.data)) {
+    return klingFailure(submit.status, submit.data, { stage: "submit", transportError: submit.transportError || "" });
+  }
   const taskId = submit.data?.data?.id;
-  if (!taskId) return { ok: false, status: 502, data: { error: "可灵没有返回任务 ID" } };
+  if (!taskId) {
+    return {
+      ok: false,
+      status: 502,
+      data: { error: "可灵没有返回任务 ID，请稍后重试或检查服务响应格式。" },
+      ...(submit.data?.request_id ? { requestId: String(submit.data.request_id) } : {})
+    };
+  }
   const deadline = Date.now() + 600000;
   while (Date.now() < deadline) {
     await wait(POLL_MS);
     const poll = await fetchJson(fetchImpl, `${base}/tasks?task_ids=${encodeURIComponent(taskId)}`, {
       method: "GET", headers: authHeaders(apiKey, false)
     });
-    if (!poll.ok) return { ok: false, status: poll.status, data: poll.data, requestId: taskId };
+    if (!poll.ok || hasKlingError(poll.data)) {
+      return klingFailure(poll.status, poll.data, {
+        stage: "status",
+        requestId: taskId,
+        transportError: poll.transportError || ""
+      });
+    }
     const task = Array.isArray(poll.data?.data) ? poll.data.data[0] : null;
     const state = String(task?.status || "").toLowerCase();
     if (state === "succeeded" || state === "success" || state === "completed") {
@@ -259,10 +301,25 @@ async function runKlingOfficial({
       return { ok: false, status: 502, data: { error: "可灵任务成功但 outputs 中没有图片", raw: poll.data }, requestId: taskId };
     }
     if (state === "failed" || state === "error") {
-      return { ok: false, status: 502, data: { error: task?.message || "可灵生成失败", raw: poll.data }, requestId: taskId };
+      const reason = task?.message || task?.status_msg || task?.task_status_msg
+        || task?.error?.message || (typeof task?.error === "string" ? task.error : "") || "";
+      const taskCode = task?.error_code ?? task?.error?.code ?? task?.code;
+      const described = describeKlingError({
+        ...(taskCode !== undefined && taskCode !== null ? { code: taskCode } : {}),
+        ...(reason ? { message: reason } : {}),
+        ...(poll.data?.request_id ? { request_id: poll.data.request_id } : {})
+      }, 0, { fallback: "可灵生成任务失败，未返回具体原因。" });
+      return {
+        ok: false,
+        status: 502,
+        stage: "result",
+        requestId: taskId,
+        data: { error: described.message },
+        ...(described.code ? { errorCode: described.code } : {})
+      };
     }
   }
-  return { ok: false, status: 504, data: { error: "可灵生成超时；任务 ID 已保留在错误上下文中" }, requestId: taskId };
+  return { ok: false, status: 504, data: { error: "可灵生成任务等待超时；请先根据任务 ID 核对状态，不要立即重复提交。" }, requestId: taskId };
 }
 
 async function runCustomOpenAi({ credentials, modelId, prompt, aspectRatio, transparent, outputFormat, referenceDataUrl, poseReferenceDataUrl, lowestTier, fetchImpl }) {
@@ -290,28 +347,49 @@ async function runCustomOpenAi({ credentials, modelId, prompt, aspectRatio, tran
         form.append("image[]", new Blob([ref.buffer], { type: ref.mime }), `${name}.${extensionForMime(ref.mime)}`);
       });
     }
-    const response = await fetchImpl(`${baseUrl}/images/edits`, {
+    const response = await fetchJson(fetchImpl, `${baseUrl}/images/edits`, {
       method: "POST", headers: authHeaders(credentials.apiKey, false), body: form
-    }).then(async (res) => {
-      const text = await res.text();
-      let data; try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
-      return { ok: res.ok, status: res.status, data };
-    }).catch((error) => ({ ok: false, status: 500, data: { error: error.message } }));
-    if (!response.ok) return { ok: false, status: response.status, data: response.data };
+    });
+    if (!response.ok) {
+      return customFailure(response.status, response.data, {
+        operation: "edit",
+        transportError: response.transportError || "",
+        secrets: [credentials.apiKey],
+        stage: "submit"
+      });
+    }
     const parsed = fromOpenAiImagePayload(response.data);
-    return parsed.ok ? { ...parsed, status: 200, data: response.data } : { ok: false, status: 502, data: { error: "兼容网关返回中没有图片", raw: response.data } };
+    if (parsed.ok) return { ...parsed, status: 200, data: response.data };
+    return customFailure(502, response.data, {
+      hintStatus: 0,
+      operation: "edit",
+      secrets: [credentials.apiKey],
+      fallback: "返回中没有图片，请检查网关响应格式。"
+    });
   }
   const response = await fetchJson(fetchImpl, `${baseUrl}/images/generations`, {
     method: "POST",
     headers: authHeaders(credentials.apiKey),
     body: JSON.stringify({ model: modelId, prompt, n: 1, size, output_format: outputFormat, background: transparent ? "transparent" : "opaque" })
   });
-  if (!response.ok) return { ok: false, status: response.status, data: response.data };
+  if (!response.ok) {
+    return customFailure(response.status, response.data, {
+      operation: "generate",
+      transportError: response.transportError || "",
+      secrets: [credentials.apiKey],
+      stage: "submit"
+    });
+  }
   const parsed = fromOpenAiImagePayload(response.data);
   if (parsed.ok) return { ...parsed, status: 200, data: response.data };
   const imageUrl = extractImageUrlDeep(response.data);
   if (imageUrl) return { ok: true, status: 200, imageUrl, data: response.data };
-  return { ok: false, status: 502, data: { error: "兼容网关返回中没有图片", raw: response.data } };
+  return customFailure(502, response.data, {
+    hintStatus: 0,
+    operation: "generate",
+    secrets: [credentials.apiKey],
+    fallback: "返回中没有图片，请检查网关响应格式。"
+  });
 }
 
 /**
@@ -341,7 +419,10 @@ export async function runProviderGeneration({
         const result = await runQueuedModel(apiKey, endpoint, input, 600000, fetchImpl);
         if (result.ok) {
           const imageUrl = extractImageUrlDeep(result.data);
-          return imageUrl ? { ...result, imageUrl } : { ok: false, status: 502, data: { error: "302.ai 返回中没有图片", raw: result.data } };
+          return imageUrl ? { ...result, imageUrl } : api302Failure(502, result.data, {
+            hintStatus: 0,
+            fallback: "302.ai 返回中没有图片，请稍后重试。"
+          });
         }
         return result;
       }
@@ -358,11 +439,7 @@ export async function runProviderGeneration({
           for (const ref of refs) {
             const uploaded = await uploadReferenceFor302Edit(apiKey, ref, fetchImpl);
             if (!uploaded.ok) {
-              return {
-                ok: false,
-                status: uploaded.status,
-                data: { error: `${model.name} 参考图上传失败：${pickErrorMessage(uploaded.data, "302 参考图上传失败")}` }
-              };
+              return { ...uploaded, data: { error: `${model.name} 参考图上传失败：${uploaded.data.error}` } };
             }
             imageUrls.push(uploaded.url);
           }
@@ -371,7 +448,10 @@ export async function runProviderGeneration({
         const result = await runQueuedModel(apiKey, editing ? adapter.editEndpoint : adapter.endpoint, input, 600000, fetchImpl);
         if (result.ok) {
           const imageUrl = extractImageUrlDeep(result.data);
-          return imageUrl ? { ...result, imageUrl } : { ok: false, status: 502, data: { error: "302.ai Wavespeed 返回中没有图片", raw: result.data } };
+          return imageUrl ? { ...result, imageUrl } : api302Failure(502, result.data, {
+            hintStatus: 0,
+            fallback: "302.ai Wavespeed 返回中没有图片，请稍后重试。"
+          });
         }
         return result;
       }

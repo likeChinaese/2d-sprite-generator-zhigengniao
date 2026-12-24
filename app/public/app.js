@@ -3801,6 +3801,7 @@ async function callJson(url, options = {}) {
     const error = new Error(message);
     error.status = response.status;
     error.requestId = payload.requestId || "";
+    error.errorCode = payload.errorCode || "";
     throw error;
   }
   return payload;

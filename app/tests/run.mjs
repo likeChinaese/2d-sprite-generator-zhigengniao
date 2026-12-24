@@ -1,6 +1,10 @@
 // Runs every test file in one process. This avoids the Node test runner's
 // child-process isolation, which is blocked by the DSH file sandbox.
 import "./api302.test.mjs";
+import "./api302-errors.test.mjs";
+import "./ark-errors.test.mjs";
+import "./custom-errors.test.mjs";
+import "./kling-errors.test.mjs";
 import "./sprite-image.test.mjs";
 import "./generate.test.mjs";
 import "./server.local.test.mjs";

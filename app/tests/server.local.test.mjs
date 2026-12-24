@@ -345,7 +345,8 @@ test("local-only server: options, crash fixes, no legacy/Removebg routes, workin
     });
     assert.equal(response.status, 502);
     const data = await response.json();
-    assert.match(data.error, /content policy rejected/);
+    assert.match(data.error, /审核未通过/);
+    assert.equal(data.error.includes("content policy rejected"), false);
     assert.equal(data.requestId, "task123");
     assert.equal(data.rawBackup, undefined);
   });

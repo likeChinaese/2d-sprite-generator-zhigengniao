@@ -360,3 +360,159 @@ test("custom OpenAI Images full pipeline records provider/model metadata and pro
     globalThis.fetch = originalFetch;
   }
 });
+
+test("Seedream official localizes common Ark errors and retains error code and request id", async () => {
+  const model = MODELS.find((item) => item.providerId === "seedream");
+  const cases = [
+    {
+      status: 400,
+      payload: {
+        error: {
+          code: "OutputImageSensitiveContentDetected.PolicyViolation",
+          message: "The request failed because the output image may be related to copyright restrictions. Request ID: req-copyright-1234.",
+          type: "BadRequest"
+        }
+      },
+      expected: /版权限制.*生成的图片/,
+      requestId: "req-copyright-1234"
+    },
+    {
+      status: 404,
+      payload: {
+        error: {
+          code: "ModelNotOpen",
+          message: "Your account 123 has not activated the model doubao-seedream-5-5-261028. Please activate the model service in the Ark Console.",
+          type: "NotFound"
+        }
+      },
+      expected: /尚未开通.*开通管理/
+    },
+    {
+      status: 401,
+      payload: { error: { code: "AuthenticationError", message: "The API key or AK/SK in the request is missing or invalid. Request ID: req-auth-12345.", type: "Unauthorized" } },
+      expected: /API Key.*无效/,
+      requestId: "req-auth-12345"
+    },
+    {
+      status: 429,
+      payload: { error: { code: "QuotaExceeded", message: "free trial quota exhausted", type: "TooManyRequests" } },
+      expected: /额度不足/
+    },
+    {
+      status: 400,
+      payload: { error: { code: "OutputImageSensitiveContentDetected", message: "The output image may contain sensitive information.", type: "BadRequest" } },
+      expected: /内容审核未通过/
+    }
+  ];
+
+  for (const entry of cases) {
+    const result = await runProviderGeneration({
+      providerId: "seedream", modelId: "seedream-5.5", model, credentials: { apiKey: "ark-key" },
+      prompt: "mock prompt", aspectRatio: "1:1", outputFormat: "png", transparent: true,
+      fetchImpl: async () => jsonResponse(entry.payload, entry.status)
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.status, entry.status);
+    assert.equal(result.errorCode, entry.payload.error.code);
+    assert.match(result.data.error, entry.expected);
+    assert.equal(result.data.error.includes(entry.payload.error.code), true);
+    if (entry.requestId) assert.equal(result.requestId, entry.requestId);
+  }
+});
+
+test("Seedream official surfaces upstream errors even when HTTP is 200 or error is per-image", async () => {
+  const model = MODELS.find((item) => item.providerId === "seedream");
+  const runWith = async (payload, status = 200) => runProviderGeneration({
+    providerId: "seedream", modelId: "seedream-5.5", model, credentials: { apiKey: "ark-key" },
+    prompt: "mock prompt", aspectRatio: "1:1", outputFormat: "png", transparent: true,
+    fetchImpl: async () => jsonResponse(payload, status)
+  });
+
+  const topLevel = await runWith({
+    error: { code: "ModelNotOpen", message: "Your account has not activated the model." }
+  });
+  assert.equal(topLevel.ok, false);
+  assert.equal(topLevel.status, 502);
+  assert.equal(topLevel.errorCode, "ModelNotOpen");
+  assert.match(topLevel.data.error, /尚未开通/);
+  assert.equal(topLevel.data.error.includes("没有图片"), false, "upstream error must not be replaced by a generic no-image message");
+
+  const unknownTopLevel = await runWith({
+    error: { code: "BrandNewError.Code", message: "A new upstream failure that must stay visible." }
+  });
+  assert.equal(unknownTopLevel.ok, false);
+  assert.match(unknownTopLevel.data.error, /A new upstream failure that must stay visible/);
+  assert.equal(unknownTopLevel.data.error.includes("无法连接火山方舟"), false, "a 200 error payload must not be misreported as a network failure");
+
+  const perImage = await runWith({
+    data: [{ error: { code: "OutputImageSensitiveContentDetected.PolicyViolation", message: "copyright restrictions" } }]
+  });
+  assert.equal(perImage.ok, false);
+  assert.equal(perImage.status, 502);
+  assert.equal(perImage.errorCode, "OutputImageSensitiveContentDetected.PolicyViolation");
+  assert.match(perImage.data.error, /版权限制/);
+
+  const empty = await runWith({ data: [] });
+  assert.equal(empty.ok, false);
+  assert.equal(empty.status, 502);
+  assert.match(empty.data.error, /返回中没有图片/);
+});
+
+test("generateSpriteSheet exposes localized Seedream failure code and request id to the local API", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => jsonResponse({
+    error: {
+      code: "OutputImageSensitiveContentDetected.PolicyViolation",
+      message: "The output image may be related to copyright restrictions. Request ID: req-pipeline-9876.",
+      type: "BadRequest"
+    }
+  }, 400);
+  try {
+    const result = await generateSpriteSheet({
+      apiKey: "ark-key", provider: "seedream", modelId: "seedream-5.5", prompt: "mock prompt",
+      gridKey: "1x1", frameSize: 64, loopClosure: false, outputFormat: "png", transparent: true
+    });
+    assert.equal(result.status, 400);
+    assert.match(result.body.error, /版权限制.*生成的图片/);
+    assert.equal(result.body.errorCode, "OutputImageSensitiveContentDetected.PolicyViolation");
+    assert.equal(result.body.requestId, "req-pipeline-9876");
+    assert.equal("finalImageBase64" in result.body, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("302.ai Seedream and reference-upload failures use localized messages", async () => {
+  const seedream = MODELS.find((item) => item.providerId === "302" && item.id === "seedream-5.5");
+  let result = await runProviderGeneration({
+    providerId: "302", modelId: "seedream-5.5", model: seedream, credentials: { apiKey: "unit-key" },
+    prompt: "mock prompt", aspectRatio: "1:1", outputFormat: "png", transparent: true,
+    fetchImpl: async () => jsonResponse({ error: { code: "InsufficientBalance", message: "Account balance is insufficient." } }, 402)
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 402);
+  assert.equal(result.errorCode, "InsufficientBalance");
+  assert.match(result.data.error, /余额或可用额度不足/);
+  assert.equal(result.data.error.includes("Account balance is insufficient"), false);
+
+  const wavespeed = MODELS.find((item) => item.providerId === "302" && item.id === "gpt-image-2.6-sunburst");
+  clearUploadedReferenceCache();
+  try {
+    result = await runProviderGeneration({
+      providerId: "302", modelId: wavespeed.id, model: wavespeed, credentials: { apiKey: "unit-key" },
+      prompt: "mock prompt", aspectRatio: "1:1", outputFormat: "png", transparent: true,
+      referenceDataUrl: makeReferenceDataUrl(),
+      fetchImpl: async (url) => {
+        assert.equal(String(url), "https://api.302ai.cn/302/upload-file");
+        return jsonResponse({ error: { code: "invalid_api_key", message: "Incorrect API key provided." } }, 401);
+      }
+    });
+  } finally {
+    clearUploadedReferenceCache();
+  }
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 401);
+  assert.equal(result.errorCode, "invalid_api_key");
+  assert.match(result.data.error, /GPT Image 2\.6 Sunburst 参考图上传失败/);
+  assert.match(result.data.error, /API Key 无效或已失效/);
+});

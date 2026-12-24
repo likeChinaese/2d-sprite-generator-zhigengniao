@@ -1,5 +1,7 @@
 // 302.ai API helpers. Everything in this module is used by the local-only
 // generation pipeline; there are no upload or cloud-storage calls here.
+import { api302Failure } from "./api302-errors.mjs";
+export { pickErrorMessage } from "./api302-errors.mjs";
 
 // 302.ai model gemini-nano-banana-3 (Nano Banana 3), synchronous per-request billing.
 // 2K: 0.14 PTC/request. Text-to-image and edit share the same request shape;
@@ -129,18 +131,16 @@ const MAX_POLL_RETRIES = 5;
 export async function runQueuedModel(apiKey, endpoint, input, timeoutMs = 1200000, fetchImpl = globalThis.fetch) {
   const submit = await request302Json(apiKey, endpoint, "POST", input, 240000, fetchImpl);
   if (!submit.ok) {
-    return { ok: false, status: submit.status, stage: "submit", requestId: "", data: submit.data };
+    return api302Failure(submit.status, submit.data, { stage: "submit" });
   }
 
   const requestId = submit.data?.data?.id;
   if (!validateRequestId(requestId)) {
-    return {
-      ok: false,
-      status: 502,
+    return api302Failure(502, submit.data, {
+      hintStatus: submit.status,
       stage: "submit",
-      requestId: "",
-      data: { error: "No valid request_id", raw: submit.data }
-    };
+      fallback: "302.ai 没有返回有效的任务 ID，请稍后重试或检查服务响应格式。"
+    });
   }
 
   let statusUrl = submit.data?.data?.urls?.get;
@@ -160,7 +160,7 @@ export async function runQueuedModel(apiKey, endpoint, input, timeoutMs = 120000
       status: 502,
       stage: "submit",
       requestId,
-      data: { error: "No valid status URL", raw: submit.data }
+      data: { error: "302.ai 没有返回有效的任务查询地址，请稍后重试或检查服务响应格式。" }
     };
   }
 
@@ -175,7 +175,7 @@ export async function runQueuedModel(apiKey, endpoint, input, timeoutMs = 120000
         await wait(Math.min(1000 * 2 ** transientFailures, 8000));
         continue;
       }
-      return { ok: false, status: statusResult.status, stage: "status", requestId, data: statusResult.data };
+      return api302Failure(statusResult.status, statusResult.data, { stage: "status", requestId });
     }
     transientFailures = 0;
 
@@ -187,20 +187,19 @@ export async function runQueuedModel(apiKey, endpoint, input, timeoutMs = 120000
       if (!extractFirstImageUrl(finalData)) {
         const finalResult = await request302Json(apiKey, statusUrl, "GET", null, 240000, fetchImpl);
         if (!finalResult.ok) {
-          return { ok: false, status: finalResult.status, stage: "result", requestId, data: finalResult.data };
+          return api302Failure(finalResult.status, finalResult.data, { stage: "result", requestId });
         }
         finalData = finalResult.data;
       }
       return { ok: true, status: 200, stage: "result", requestId, data: finalData };
     }
     if (state === "FAILED") {
-      return {
-        ok: false,
-        status: 502,
+      return api302Failure(502, statusResult.data, {
+        hintStatus: 0,
         stage: "result",
         requestId,
-        data: { error: pickErrorMessage(statusResult.data, "Sprite generation task failed"), raw: statusResult.data }
-      };
+        fallback: "302.ai 生成任务失败，未返回具体原因。"
+      });
     }
 
     await wait(1800);
@@ -211,7 +210,7 @@ export async function runQueuedModel(apiKey, endpoint, input, timeoutMs = 120000
     status: 504,
     stage: "status",
     requestId,
-    data: { error: "Timeout while waiting for the generation task; use the task id to check it before retrying" }
+    data: { error: "302.ai 生成任务等待超时；请先根据任务 ID 核对状态，不要立即重复提交。" }
   };
 }
 
@@ -251,29 +250,6 @@ export function extractFirstImageUrl(payload) {
   }
 
   return [...new Set(candidates)].filter((url) => isHttpsUrl(url))[0] || "";
-}
-
-export function pickErrorMessage(data, fallback) {
-  if (Array.isArray(data?.detail) && data.detail.length > 0) {
-    const msg = data.detail.map((entry) => (typeof entry === "string" ? entry : entry?.msg || "")).filter(Boolean).join(" | ");
-    if (msg) return msg;
-  }
-  if (typeof data?.error === "string" && data.error.trim()) return data.error.trim();
-  if (data?.error && typeof data.error === "object") {
-    const nested = data.error.message ?? data.error.msg ?? data.error.error;
-    if (typeof nested === "string" && nested.trim()) return nested.trim();
-  }
-  // Some queued 302.ai failures put the real message inside data.data.
-  const innerError = data?.data?.error;
-  if (typeof innerError === "string" && innerError.trim()) return innerError.trim();
-  if (innerError && typeof innerError === "object") {
-    const nested = innerError.message ?? innerError.msg ?? innerError.error;
-    if (typeof nested === "string" && nested.trim()) return nested.trim();
-  }
-  if (typeof data?.data?.message === "string" && data.data.message.trim()) return data.data.message.trim();
-  if (typeof data?.message === "string" && data.message.trim()) return data.message.trim();
-  if (typeof data?.raw === "string" && data.raw.trim()) return data.raw.trim();
-  return fallback;
 }
 
 export function buildSpritePrompt(basePrompt, grid, options = {}) {

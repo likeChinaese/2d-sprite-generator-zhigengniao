@@ -181,6 +181,7 @@ export async function generateSpriteSheet({
     const extra = { warnings };
     if (providerCall.stage) extra.stage = providerCall.stage;
     if (providerCall.requestId) extra.requestId = providerCall.requestId;
+    if (providerCall.errorCode) extra.errorCode = providerCall.errorCode;
     return failure(providerCall.status, providerErrorText(providerCall, "Sprite generation failed"), extra);
   }
 
