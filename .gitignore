@@ -1,0 +1,29 @@
+# Dependencies (install with pnpm install)
+app/node_modules/
+
+# Runtime-only image backups and generated outputs (may contain user content)
+app/generated/
+
+# Real-provider test evidence (may contain prompts, billing details and paid outputs)
+app/verification/
+
+# Release archives are built separately; never commit local ZIP bundles
+/*.zip
+
+# Local reference library — third-party material without a confirmed redistribution license
+/动作库资源/
+
+# Local secrets — never commit real API keys
+.env
+.env.*
+!.env.example
+
+# Logs, temporary files and editor/OS noise
+*.log
+*.tmp
+*.bak
+app/tests/.tmp/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

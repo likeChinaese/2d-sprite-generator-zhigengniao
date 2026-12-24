@@ -1,0 +1,26 @@
+{
+  "name": "robin-pictures-dream-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node tests/run.mjs",
+    "test:ui": "node tests/ui-smoke.mjs",
+    "test:persistence": "node tests/persistence-smoke.mjs",
+    "test:assist": "node tests/assist-smoke.mjs",
+    "test:models": "node tests/model-manager-smoke.mjs",
+    "test:frame-size": "node tests/frame-size-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

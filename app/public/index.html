@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="知更鸟影业 · 梦境制片厂：本地运行的角色精灵表生成工具。" />
+    <title>知更鸟影业 · 梦境制片厂</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-a" aria-hidden="true"></div>
+    <div class="ambient ambient-b" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="page">
+      <!-- ── top bar ───────────────────────────────────────── -->
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-sigil" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="sigilGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff0c8" />
+                <stop offset="0.48" stop-color="#ddb36a" />
+                <stop offset="1" stop-color="#a8743e" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29.4" fill="none" stroke="url(#sigilGold)" stroke-width="1.2" />
+            <circle cx="32" cy="32" r="25.6" fill="none" stroke="#e7c582" stroke-opacity="0.45" stroke-width="0.7" />
+            <g fill="none" stroke="url(#sigilGold)" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.8 39.8c5.8-1.2 10.4-4.1 15.1-9.2 4.2-4.6 8.1-7.4 13.7-8.1l8.1-3.2-4.5 7.2c-.9 6.9-5.2 11.3-12.2 13.8-4.7 1.7-8.6 4.8-13.3 6.4-3.8 1.2-7.1.3-9.5-2.2" fill="#e8c37e" fill-opacity="0.11" stroke-width="1.4" />
+              <path d="M25.4 34.3c-1.8-5.1-5.5-8.9-11.1-10.4 5.7-2.3 12.4-.4 17.4 5.7" fill="#e8c37e" fill-opacity="0.08" stroke-width="1.35" />
+              <path d="M16.2 42.7c-3.3 2.8-7.1 4.1-11.1 3.4 4.5-.9 7.5-2.6 10.1-5.4" stroke-width="1.25" />
+              <circle cx="43.9" cy="23.7" r="1.25" fill="#211a35" stroke="none" />
+            </g>
+            <g stroke="#f1d291" stroke-width="1" opacity="0.8">
+              <path d="M32 1.5v4.2M32 58.3v4.2M1.5 32h4.2M58.3 32h4.2" />
+              <path d="M32 5.7l1.4 2.3L32 10.3l-1.4-2.3zM32 53.7l1.4 2.3-1.4 2.3-1.4-2.3z" fill="#f1d291" stroke="none" />
+            </g>
+          </svg>
+          <div class="brand-copy">
+            <div class="brand-cn">知更鸟影业</div>
+            <div class="brand-en">ROBIN PICTURES <i></i> DREAM ATELIER</div>
+          </div>
+        </div>
+
+        <div class="top-marquee" aria-hidden="true">
+          <span class="marquee-line"></span>
+          <span>THE STARS ARE STAGE LIGHTS TONIGHT</span>
+          <span class="marquee-star">✦</span>
+          <span>EST. IN A DREAM</span>
+          <span class="marquee-line"></span>
+        </div>
+
+        <div class="topbar-tools">
+        <button id="openModelManagerButton" class="model-switch-button" type="button" title="管理生图模型与供应商密钥">
+          <span class="model-switch-kicker">生图引擎 <i>MODEL</i><span id="activeModelKeyState" class="model-switch-key is-missing">Key 未配置</span></span>
+          <strong id="activeModelPill">302.ai · Nano Banana 3</strong>
+          <span class="model-switch-caret" aria-hidden="true">⌄</span>
+        </button>
+        </div>
+      </header>
+
+      <!-- ── hero ──────────────────────────────────────────── -->
+      <section class="hero" aria-label="知更鸟影业 · 梦境制片厂">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-rule"></span>
+            <span class="eyebrow-star">✦</span>
+            <span>ROBIN PICTURES PRESENTS</span>
+          </div>
+          <h1>把一句话，<br /><span class="gold-ink">拍成一场梦。</span></h1>
+          <p class="hero-lead">输入灵感，选定画幅。<br />让角色在你的星幕下转身、呼吸、登台。</p>
+          <div class="hero-meta">
+            <span class="meta-chip"><i></i>MULTI-MODEL</span>
+            <span class="meta-sep"></span>
+            <span class="meta-chip">透明能力随模型而定</span>
+            <span class="meta-sep"></span>
+            <span class="meta-chip">1×1 / 2×2 / 2×3 / 2×4 / 3×3</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-art">
+            <!-- 官方立绘 © 米哈游版权所有；仅按同人指引用于非商业展示，不适用项目 MIT 许可证。 -->
+            <img src="./assets/background-reference.png" alt="《崩坏：星穹铁道》知更鸟官方立绘（© 米哈游版权所有）" />
+            <div class="hero-art-shade"></div>
+            <div class="hero-art-caption">
+              <span>THE STARLIGHT CONCERT</span>
+              <i></i>
+              <span>SCENE 01</span>
+            </div>
+          </div>
+          <div class="hero-seal" aria-hidden="true">
+            <svg viewBox="0 0 112 112">
+              <defs>
+                <path id="sealCircle" d="M56,56 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0" />
+              </defs>
+              <circle cx="56" cy="56" r="54" fill="#0c0c25" stroke="#e2bd78" stroke-opacity="0.55" />
+              <circle cx="56" cy="56" r="46" fill="none" stroke="#e8c580" stroke-opacity="0.35" stroke-dasharray="1 4" />
+              <text fill="#efd498" font-family="Cinzel, serif" font-size="8.1" letter-spacing="2.05">
+                <textPath href="#sealCircle" startOffset="4%">ROBIN PICTURES · DREAM ATELIER ·</textPath>
+              </text>
+              <path d="M56 35l4.5 16.5L77 56l-16.5 4.5L56 77l-4.5-16.5L35 56l16.5-4.5z" fill="none" stroke="#f5ddb0" stroke-width="1.2" />
+              <circle cx="56" cy="56" r="4.3" fill="#f5ddb0" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── workspace ─────────────────────────────────────── -->
+      <main class="workspace">
+        <!-- direction / controls -->
+        <section class="panel console" aria-labelledby="direction-title">
+          <span class="panel-corner tl" aria-hidden="true"></span>
+          <span class="panel-corner br" aria-hidden="true"></span>
+          <header class="panel-head console-head">
+            <div class="console-title">
+              <div class="kicker"><span>01</span><i></i>DIRECTION</div>
+              <h2 id="direction-title">造梦委托</h2>
+            </div>
+            <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="委托类型">
+              <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-mode="single">单个委托</button>
+              <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="actions">动作委托</button>
+              <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="directions">多向移动委托</button>
+            </div>
+            <span class="head-note"><i></i>原文直送 · 不改写</span>
+          </header>
+
+          <!-- single commission -->
+          <div id="singleFields" class="single-fields">
+            <div class="prompt-field">
+              <div class="prompt-meta">
+                <span class="field-label">✦ <span>演出构想</span> <em>YOUR VISION</em></span>
+                <span class="verbatim">VERBATIM PROMPT</span>
+              </div>
+              <textarea
+                id="promptInput"
+                class="prompt-input"
+                rows="2"
+                spellcheck="false"
+                placeholder="写下角色、服装、画面与动作节奏…"
+                aria-label="演出构想提示词"
+              ></textarea>
+              <span class="prompt-quote" aria-hidden="true">“</span>
+            </div>
+          </div>
+
+          <!-- batch commission -->
+          <div id="batchArea" class="batch-area hidden">
+            <div class="mini-head">
+              <span class="field-label">委托清单 <em>BRIEF LIST</em></span>
+              <span class="mini-note" id="taskCounter">已填写 0 / 4</span>
+            </div>
+            <div id="taskList" class="task-list"></div>
+          </div>
+
+          <!-- reference image -->
+          <div class="input-tools">
+            <button id="uploadRefButton" class="ref-upload" type="button">
+              <span class="ref-upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21M12 8v7M8.5 11.5h7" />
+                </svg>
+              </span>
+              <span class="ref-upload-copy">
+                <span class="ref-label">REFERENCE <i>·</i> 参考图</span>
+                <span class="ref-upload-main">上传参考图 <em>可选</em></span>
+              </span>
+              <span class="ref-upload-hint">PNG / JPG / WEBP · ≤20MB</span>
+            </button>
+
+            <div id="refTicket" class="ref-ticket hidden">
+              <span class="ref-thumb"><img id="refThumbImg" alt="已上传的角色参考图" /></span>
+              <span class="ref-copy">
+                <span class="ref-label">REFERENCE <i>·</i> 参考图</span>
+                <span class="ref-name" id="refFileName"></span>
+              </span>
+              <span class="ref-ready"><i></i>已就绪</span>
+              <button id="replaceRefButton" class="ref-change" type="button">更换</button>
+              <button id="removeImageButton" class="ref-remove" type="button" aria-label="移除参考图">×</button>
+            </div>
+
+            <input id="imageFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+
+            <button id="surpriseButton" class="muse-btn" type="button" title="随机填入一个角色灵感（可自行修改）">
+              <span class="muse-icon" aria-hidden="true">✧</span>
+              <span>换一则灵感</span>
+            </button>
+          </div>
+
+          <!-- single-commission controls: when in a batch mode these move into each task card -->
+          <div id="sharedStageOptions" class="shared-stage-options">
+          <!-- layout -->
+          <div class="mini-head layout-head">
+            <span class="field-label">舞台画幅 <em>STAGE FORMAT</em></span>
+            <span class="mini-note" id="layoutCanvasNote">2K · 1:1 请求画布</span>
+          </div>
+          <div class="layout-grid" id="layoutGrid" role="group" aria-label="舞台画幅">
+            <button class="layout-option" type="button" data-grid="1x1" aria-pressed="false">
+              <span class="layout-glyph cols-1"><i></i></span>
+              <span class="layout-copy"><strong>1×1</strong><small>独幕 · 单帧</small></span>
+              <span class="selected-diamond" aria-hidden="true"></span>
+            </button>
+            <button class="layout-option" type="button" data-grid="2x2" aria-pressed="false">
+              <span class="layout-glyph cols-2"><i></i><i></i><i></i><i></i></span>
+              <span class="layout-copy"><strong>2×2</strong><small>四重奏 · 4 格</small></span>
+              <span class="selected-diamond" aria-hidden="true"></span>
+            </button>
+            <button class="layout-option" type="button" data-grid="2x3" aria-pressed="false">
+              <span class="layout-glyph cols-3"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="layout-copy"><strong>2×3</strong><small>六重奏 · 6 格</small></span>
+              <span class="selected-diamond" aria-hidden="true"></span>
+            </button>
+            <button class="layout-option" type="button" data-grid="2x4" aria-pressed="false">
+              <span class="layout-glyph cols-4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="layout-copy"><strong>2×4</strong><small>八重奏 · 8 格</small></span>
+              <span class="selected-diamond" aria-hidden="true"></span>
+            </button>
+            <button class="layout-option is-selected" type="button" data-grid="3x3" aria-pressed="true">
+              <span class="layout-glyph cols-3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="layout-copy"><strong>3×3</strong><small>群星幕 · 9 格</small></span>
+              <span class="selected-diamond" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <!-- five prompt options -->
+          <div class="option-section-head">
+            <span class="field-label">提示词选项 <em>PROMPT OPTIONS</em></span>
+            <span class="mini-note" id="optionScopeNote">五项选项 · 整批共用</span>
+          </div>
+          <div class="option-grid" id="optionBar" role="group" aria-label="提示词选项">
+            <div class="option-group" id="loopOption">
+              <div class="option-label"><span>首尾帧相同</span><small>LOOP</small></div>
+              <div class="segmented">
+                <button type="button" class="is-on" data-loop="true" aria-pressed="true">是</button>
+                <button type="button" data-loop="false" aria-pressed="false">否</button>
+              </div>
+            </div>
+            <div class="option-group" id="formatOption">
+              <div class="option-label"><span>输出格式</span><small>FILM</small></div>
+              <div class="segmented">
+                <button type="button" class="is-on" data-format="png" aria-pressed="true">PNG</button>
+                <button type="button" data-format="jpeg" aria-pressed="false">JPEG</button>
+              </div>
+            </div>
+            <div class="option-group" id="transparentOption">
+              <div class="option-label"><span>透明底</span><small>ALPHA</small></div>
+              <div class="segmented">
+                <button type="button" class="is-on" data-transparent="true" aria-pressed="true">是</button>
+                <button type="button" data-transparent="false" aria-pressed="false">否</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="constraint-grid">
+            <button id="lowColorToggle" class="constraint-toggle" type="button" data-low-color aria-pressed="false">
+              <span class="constraint-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3.3 8.4 3 3 6.3-6.7" /></svg>
+              </span>
+              <span class="constraint-copy">
+                <span class="constraint-title-row"><strong>支持低色帧动画</strong><em>≤30 色</em></span>
+                <small>统一色板，限制渐变、抖动与杂色</small>
+              </span>
+            </button>
+            <button id="lightingToggle" class="constraint-toggle" type="button" data-match-lighting aria-pressed="false" disabled>
+              <span class="constraint-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3.3 8.4 3 3 6.3-6.7" /></svg>
+              </span>
+              <span class="constraint-copy">
+                <span class="constraint-title-row"><strong>明暗与原图一致</strong><em>需参考图</em></span>
+                <small>亮度、曝光、对比度与光向跟随参考图</small>
+              </span>
+            </button>
+            <button id="stabilizeToggle" class="constraint-toggle" type="button" aria-pressed="true">
+              <span class="constraint-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3.3 8.4 3 3 6.3-6.7" /></svg>
+              </span>
+              <span class="constraint-copy">
+                <span class="constraint-title-row"><strong>锚点稳定</strong><em>防漂移</em></span>
+                <small>按脚底落点对齐各帧；跳跃、翻滚或主动位移请关闭</small>
+              </span>
+            </button>
+          </div>
+          <div class="option-hint" id="optionHint"><span>✧</span> 透明底由 Nano Banana 3 原生输出；JPEG 下自动关闭透明。</div>
+          </div>
+
+          <div class="console-note">
+            <span class="note-crest">✦</span>
+            <div class="note-copy">
+              <span class="note-kicker">BACKSTAGE NOTE <i>·</i> 后台备忘</span>
+              <p>提示词原样直送，只追加技术排版与已选提示词选项；参考图随生成请求内嵌发送。</p>
+            </div>
+          </div>
+
+          <section class="assist-dock" aria-label="动作导演辅助">
+            <div class="assist-head">
+              <div>
+                <span class="assist-kicker">ACTION DIRECTOR <i>·</i> 动作导演台</span>
+                <strong>先定动作相位，再让 AI 演出来</strong>
+              </div>
+              <button id="openReferenceLibraryButton" class="assist-link hidden" type="button">参考动作库 <span>↗</span></button>
+            </div>
+            <div class="assist-row">
+              <select id="actionGuideSelect" aria-label="动作参考模板"></select>
+              <button id="applyActionGuideButton" type="button">套用模板</button>
+            </div>
+            <p id="actionGuideSummary" class="assist-summary"></p>
+            <div id="guideStoryboard" class="guide-storyboard"></div>
+            <div id="singlePoseStatus" class="pose-attachment hidden"></div>
+            <p class="assist-note">模板只写玩家提示词并调整画幅/闭环/锚点，不调用模型；生成仍按实际请求计费。</p>
+          </section>
+
+          <div class="candidate-controls" id="candidateControls">
+            <div>
+              <span class="assist-kicker">TAKE REVIEW <i>·</i> 试镜候选</span>
+              <strong>先审后入库</strong>
+            </div>
+            <div class="candidate-count" id="candidateCountGroup" role="group" aria-label="候选版本数">
+              <button type="button" class="is-on" data-candidate-count="1" aria-pressed="true">1 版</button>
+              <button type="button" data-candidate-count="2" aria-pressed="false">2 版</button>
+              <button type="button" data-candidate-count="3" aria-pressed="false">3 版</button>
+            </div>
+            <small>每个候选独立计费；候选不写入手账，采用当前版后才保存。</small>
+          </div>
+
+          <div class="cta-area">
+            <div id="singleFrameSizeRow" class="frame-size-row">
+              <div class="frame-size-copy">
+                <span class="assist-kicker">FRAME SIZE <i>·</i> 单帧尺寸</span>
+                <strong>每格画布固定为 n×n</strong>
+              </div>
+              <label class="frame-size-control" for="frameSizeInput">
+                <span class="frame-size-prefix">n =</span>
+                <input id="frameSizeInput" class="frame-size-input" type="number" inputmode="numeric" min="32" max="2048" step="1" value="256" autocomplete="off" aria-label="单帧画布边长 n">
+                <span class="frame-size-unit">× <span id="frameSizeEcho">256</span> px</span>
+              </label>
+              <small>1×1 画布默认 1024；其他画幅默认 256。手动值切换画幅时保留；范围 32–2048。仅约束最终导出尺寸，不改变上游生图档位。</small>
+            </div>
+            <p id="statusText" class="status" role="status" aria-live="polite"><i></i><span>就绪</span></p>
+            <button id="generateButton" class="generate-btn" type="button">
+              <span class="gen-icon">✦</span>
+              <span class="gen-label" id="generateLabel">启幕 · 生成精灵表</span>
+              <span class="gen-trail" id="generateTrail">GENERATE →</span>
+            </button>
+            <div class="cta-meta">
+          <span>预计 0.5–6 分钟 <i></i> 分辨率随模型而定</span>
+          <span>仅生成时连接所选供应商 <i></i> 密钥不落盘</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- premiere / preview -->
+        <section class="panel premiere" aria-labelledby="premiere-title">
+          <span class="panel-corner tl" aria-hidden="true"></span>
+          <span class="panel-corner br" aria-hidden="true"></span>
+          <header class="panel-head">
+            <div>
+              <div class="kicker"><span>02</span><i></i>PREMIERE</div>
+              <h2 id="premiere-title">首映预览</h2>
+            </div>
+            <span id="statusChip" class="status-chip is-idle"><i></i><span id="statusChipText">等待首映</span></span>
+          </header>
+
+          <!-- result tabs: only shown for multi-item batches -->
+          <div id="resultTabs" class="result-tabs hidden" role="tablist" aria-label="帧动画结果切换"></div>
+          <div id="candidateBar" class="candidate-bar hidden">
+            <span>候选待审 · 尚未写入历史</span>
+            <div>
+              <button id="adoptCandidateButton" class="candidate-adopt" type="button">采用当前版</button>
+              <button id="discardCandidatesButton" class="candidate-discard" type="button">放弃本批候选</button>
+            </div>
+          </div>
+
+          <div class="screen" id="stageScreen">
+            <div class="screen-vignette" aria-hidden="true"></div>
+            <div class="screen-rays" aria-hidden="true"></div>
+            <svg class="staff-swirl" viewBox="0 0 600 390" preserveAspectRatio="none" aria-hidden="true">
+              <g fill="none" stroke="#f1cd84" stroke-linecap="round">
+                <path d="M-25 330 C 82 216, 202 386, 330 270 S 535 228, 630 128" stroke-opacity="0.24" stroke-width="1.1" />
+                <path d="M-25 338 C 82 224, 202 394, 330 278 S 535 236, 630 136" stroke-opacity="0.17" stroke-width="1" />
+                <path d="M-25 346 C 82 232, 202 402, 330 286 S 535 244, 630 144" stroke-opacity="0.13" stroke-width="1" />
+                <path d="M-25 354 C 82 240, 202 410, 330 294 S 535 252, 630 152" stroke-opacity="0.09" stroke-width="1" />
+              </g>
+            </svg>
+            <div class="halo-glow" aria-hidden="true"></div>
+            <div class="halo-ticks" aria-hidden="true"></div>
+            <div class="halo-ring" aria-hidden="true"></div>
+            <div class="halo-ring inner" aria-hidden="true"></div>
+            <div class="stage-floor" aria-hidden="true"></div>
+            <div class="star s1" aria-hidden="true">✦</div>
+            <div class="star s2" aria-hidden="true">·</div>
+            <div class="star s3" aria-hidden="true">✧</div>
+            <div class="star s4" aria-hidden="true">✦</div>
+            <div class="star s5" aria-hidden="true">·</div>
+            <div class="star s6" aria-hidden="true">✧</div>
+            <div class="star s7" aria-hidden="true">✦</div>
+            <div class="star s8" aria-hidden="true">·</div>
+            <div class="ornament-arc left" aria-hidden="true"></div>
+            <div class="ornament-arc right" aria-hidden="true"></div>
+            <span class="music-note n1" aria-hidden="true">♪</span>
+            <span class="music-note n2" aria-hidden="true">♫</span>
+            <span class="music-note n3" aria-hidden="true">♪</span>
+
+            <canvas id="previewCanvas" class="stage-canvas" width="640" height="640" role="img" aria-label="角色帧预览" title="点击查看整张精灵表" hidden></canvas>
+
+            <div class="scene-caption hidden" id="sceneCaption">
+              <span class="scene-kicker">NOW SHOWING</span>
+              <strong id="sceneCaptionTitle">—</strong>
+            </div>
+            <div class="screen-chips hidden" id="screenChips"></div>
+
+            <div class="screen-state" id="emptyState">
+              <span class="state-ornament" aria-hidden="true">✦</span>
+              <span class="state-kicker">THE STAGE IS WAITING</span>
+              <strong>舞台已就绪，等你落笔。</strong>
+              <p>填写提示词、上传参考图后，<br />第一场星夜首演会在这里亮起。</p>
+            </div>
+
+            <div class="screen-state hidden" id="loadingState">
+              <span class="dream-orbit" aria-hidden="true"><i></i><b>✦</b></span>
+              <span class="state-kicker" id="loadingKicker">WORKING THE NIGHT SHIFT</span>
+              <strong id="loadingTitle">正在为你织梦…</strong>
+              <p id="loadingDescription">约需 1–6 分钟，请保持页面开启。</p>
+            </div>
+
+            <div class="screen-state error-state hidden" id="errorState">
+              <span class="state-warning" aria-hidden="true">!</span>
+              <span class="state-kicker">THE REEL STOPPED</span>
+              <strong id="errorTitle">这一幕没能拍成</strong>
+              <p id="errorMessage"></p>
+              <button id="retryButton" class="retry-btn" type="button">↻ 重试此项</button>
+            </div>
+          </div>
+
+          <!-- shown only while there is no result at all -->
+          <div class="empty-guide" id="emptyGuide">
+            <div><span>01</span><strong>写下构想</strong><small>单个或批量委托</small></div>
+            <i></i>
+            <div><span>02</span><strong>上传参考图</strong><small>可选 · 全程内嵌</small></div>
+            <i></i>
+            <div><span>03</span><strong>启幕生成</strong><small>成片在此逐帧回放</small></div>
+          </div>
+
+          <div class="transport hidden" id="transport">
+            <button id="playToggle" class="play-btn" type="button" aria-label="暂停">
+              <i></i><i></i>
+            </button>
+            <div class="timeline">
+              <div class="timeline-meta">
+                <span>播放序列 <i>PLAYBACK</i></span>
+                <strong id="timelineNumbers">00 / 00</strong>
+              </div>
+              <div class="timeline-track" id="timelineTrack" aria-hidden="true">
+                <span class="timeline-fill" id="timelineFill"></span>
+              </div>
+            </div>
+            <div class="fps-box">
+              <label class="fps-label" for="fpsInput">FPS</label>
+              <input id="fpsInput" type="range" min="6" max="20" value="12" step="1" />
+              <output id="fpsValue" for="fpsInput">12</output>
+            </div>
+          </div>
+
+          <div class="filmstrip hidden" id="filmstrip">
+            <div class="filmstrip-label">
+              <span class="field-label">胶片序列</span>
+              <small id="filmstripCaption">—</small>
+            </div>
+            <div class="film-frames" id="filmFrames"></div>
+          </div>
+
+          <div class="download-row hidden" id="downloadRow">
+            <button id="downloadSheetButton" class="download-primary" type="button" disabled>
+              <span>↓</span><span id="downloadSheetLabel">下载精灵表 · PNG</span>
+            </button>
+            <button id="downloadFramesButton" class="download-ghost" type="button" disabled>
+              <span>↓</span><span id="downloadFramesLabel">逐帧 PNG · ZIP</span><em id="downloadFramesBadge">9 张</em>
+            </button>
+          </div>
+
+          <div class="spec-strip hidden" id="specStrip">
+            <div class="spec-line">
+              <span class="spec-diamond">◆</span>
+              <span id="specText"></span>
+            </div>
+            <div class="quality-line" id="qualityLine"></div>
+            <div id="motionQaPanel" class="motion-qa hidden" aria-live="polite"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ── dream journal / history ──────────────────────── -->
+      <section class="journal" aria-labelledby="journal-title">
+        <header class="journal-head">
+          <div>
+            <div class="kicker"><span>03</span><i></i>DREAM JOURNAL</div>
+            <h2 id="journal-title">梦境手账 <em>往期场记</em></h2>
+          </div>
+          <div class="journal-tools">
+            <p class="storage-status"><span>✦</span> <span id="storageStatusText">正在读取浏览器本机保存…</span></p>
+            <div class="journal-actions">
+              <button id="clearSavedButton" class="journal-action is-danger" type="button" disabled>清除浏览器保存结果</button>
+            </div>
+          </div>
+        </header>
+        <p id="storageNotice" class="storage-notice hidden" role="status"></p>
+        <div id="historyEmpty" class="journal-empty">
+          <span class="empty-star" aria-hidden="true">✦</span>
+          <strong>还没有你的成片</strong>
+          <p>成功生成的作品会自动保存在这台设备的浏览器里；除非你主动清除，刷新或重开浏览器后仍可预览和下载。</p>
+        </div>
+        <div id="journalGrid" class="journal-grid hidden"></div>
+      </section>
+
+      <footer>
+        <div class="page-footer">
+          <span class="footer-rule"></span>
+          <span>ROBIN PICTURES <i>·</i> 知更鸟影业</span>
+          <span class="footer-star">✦</span>
+          <span>DREAMED IN STARLIGHT · CUT ON NANO BANANA 3</span>
+          <span class="footer-rule"></span>
+        </div>
+        <p class="art-credit">© 米哈游版权所有。《崩坏：星穹铁道》素材的权利归米哈游所有，其他内容的相关权利、利益均归各自所有者享有。本项目为非商业同人项目，与米哈游无关联，未获其赞助或认可。</p>
+      </footer>
+    </div>
+
+    <!-- full sprite-sheet modal -->
+    <div id="sheetOverlay" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="整张精灵表预览">
+      <div class="sheet-dialog">
+        <button id="sheetClose" class="sheet-close" type="button" aria-label="关闭预览">×</button>
+        <img id="sheetOverlayImg" alt="整张精灵表" />
+        <div class="sheet-info">
+          <span id="sheetOverlayBadge" class="showcase-overlay-badge"></span>
+          <span id="sheetOverlayTitle" class="showcase-overlay-prompt"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- reference action library modal -->
+    <div id="referenceOverlay" class="reference-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="referenceTitle">
+      <div class="reference-dialog">
+        <button id="referenceClose" class="sheet-close" type="button" aria-label="关闭参考动作库">×</button>
+        <header class="reference-head">
+          <div>
+            <span class="assist-kicker">POSE REFERENCE <i>·</i> 参考动作库</span>
+            <h2 id="referenceTitle">动作姿态与节奏参考</h2>
+          </div>
+          <p>来自本地参考库的全部动作条；只用于看姿态与节奏，不是本软件的生成成片。</p>
+        </header>
+        <div class="reference-controls">
+          <input id="referenceSearchInput" type="search" placeholder="搜索动作名、ID 或分类…" aria-label="搜索参考动作" />
+          <select id="referenceSkeletonSelect" aria-label="参考角色骨架"></select>
+          <span id="referenceCount"></span>
+        </div>
+        <div class="reference-body">
+          <div id="referenceGrid" class="reference-grid"></div>
+          <aside class="reference-preview">
+            <div class="reference-canvas-wrap">
+              <canvas id="referencePreviewCanvas" width="256" height="256"></canvas>
+            </div>
+            <span class="assist-kicker">NOW STUDYING</span>
+            <strong id="referencePreviewTitle">选择左侧动作</strong>
+            <p id="referencePreviewMeta">点击任意动作查看逐帧播放。</p>
+            <button id="referencePoseButton" class="reference-pose-btn" type="button" disabled>用此姿态图（将作为第二张图发送）</button>
+            <small>参考库来自 sprite-action-studio / sprite-action-library，仅供姿态与节奏学习。</small>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- provider / image-model manager -->
+    <div id="modelOverlay" class="reference-overlay model-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modelManagerTitle">
+      <div class="model-dialog">
+        <button id="modelClose" class="sheet-close" type="button" aria-label="关闭模型管理">×</button>
+        <header class="model-head">
+          <div>
+            <span class="assist-kicker">MODEL STUDIO <i>·</i> 生图模型</span>
+            <h2 id="modelManagerTitle">生图模型管理</h2>
+          </div>
+          <p>切换供应商与模型，只影响下一次新提交；已生成的历史保留当时模型。</p>
+        </header>
+        <div class="model-manager">
+          <div id="modelTabs" class="model-tabs" role="tablist" aria-label="生图供应商"></div>
+          <section class="model-panel" aria-live="polite">
+            <div class="model-panel-head">
+              <div>
+                <span id="modelProviderKicker" class="assist-kicker">PROVIDER</span>
+                <h3 id="modelProviderName">供应商</h3>
+              </div>
+              <p id="modelProviderNote"></p>
+            </div>
+            <div id="modelFields" class="model-fields"></div>
+            <div class="model-list-head">
+              <span>可选模型</span>
+              <small id="modelListCount"></small>
+            </div>
+            <div id="modelList" class="model-list" role="radiogroup" aria-label="可选模型"></div>
+            <p id="modelPanelHint" class="model-panel-hint" role="status"></p>
+            <div class="model-actions">
+              <button id="modelKeyLinkButton" class="model-link-button" type="button">获取key链接 ↗</button>
+              <button id="applyModelButton" class="model-apply-button" type="button">设为生图模型</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

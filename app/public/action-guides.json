@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "legend": {
+    "head": { "label": "头", "color": "#66b8ff" },
+    "face": { "label": "脸/朝向", "color": "#ffe680" },
+    "torso": { "label": "躯干/手臂", "color": "#70d888" },
+    "hand": { "label": "手/握点", "color": "#ff77cc" },
+    "leg": { "label": "腿", "color": "#c288ff" },
+    "foot": { "label": "脚/落点", "color": "#3d62d6" },
+    "weapon": { "label": "武器/端点", "color": "#2ec4b6" },
+    "weight": { "label": "重心", "color": "#e7c17e" }
+  },
+  "guides": [
+    {
+      "id": "attack_light",
+      "label": "轻击 · 单次斩击",
+      "category": "attack",
+      "summary": "2×2，不闭环；蓄势、出招、余势、独立收势。",
+      "grid": "2x2",
+      "loopClosure": false,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "蓄势", "pose": "双脚站稳，重心稍后坐，双肩转向攻击方向，武器抬到身后上方准备。", "parts": ["weight", "torso", "weapon"] },
+        { "name": "斩击", "pose": "重心转向攻击方向前脚，身体发力转体，武器沿清晰弧线向前挥出。", "parts": ["weight", "foot", "hand", "weapon"] },
+        { "name": "余势", "pose": "身体继续顺转，武器伸到动作末端，披风与发丝向后滞后。", "parts": ["torso", "weapon", "hand"] },
+        { "name": "收势", "pose": "重心回收站稳，武器放低收回，进入与第 1 格不同的稳定收势。", "parts": ["weight", "foot", "weapon"] }
+      ]
+    },
+    {
+      "id": "attack_heavy",
+      "label": "重击 · 九帧蓄力斩",
+      "category": "attack",
+      "summary": "3×3，不闭环；长蓄力、爆发、命中、惯性和收势完整展开。",
+      "grid": "3x3",
+      "loopClosure": false,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "预备", "pose": "角色进入准备站姿，双脚分开，目光锁定攻击方向。", "parts": ["head", "face", "weight"] },
+        { "name": "下沉蓄力", "pose": "屈膝降低重心，双手把武器抬向身后，肩背蓄力。", "parts": ["weight", "leg", "torso"] },
+        { "name": "蓄力顶点", "pose": "身体压到最低，武器举到最高最远，像绷紧的弓。", "parts": ["weight", "hand", "weapon"] },
+        { "name": "起势", "pose": "前脚蹬地，重心开始前移，武器刚被带动向前。", "parts": ["foot", "weight", "weapon"] },
+        { "name": "爆发挥出", "pose": "转体带动武器高速向前下方挥出，轮廓明显拉长。", "parts": ["torso", "hand", "weapon", "weapon"] },
+        { "name": "命中顶点", "pose": "武器到达动作最低最前的命中位置，前腿承重、后脚蹬地。", "parts": ["weight", "foot", "weapon"] },
+        { "name": "余势", "pose": "武器越过命中点继续下行，披风和发丝甩到身后。", "parts": ["torso", "weapon"] },
+        { "name": "回收", "pose": "重心开始向后回收，武器被拉回身体附近，膝部回弹。", "parts": ["weight", "leg", "weapon"] },
+        { "name": "站稳", "pose": "回到低警觉收势，武器就位，披风落下，呼吸稳住。", "parts": ["head", "weight", "weapon"] }
+      ]
+    },
+    {
+      "id": "hit_light",
+      "label": "轻受击 · 短促回弹",
+      "category": "hit",
+      "summary": "2×2，闭环；警戒、受冲击、回稳，末格与首格相同。",
+      "grid": "2x2",
+      "loopClosure": true,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "警戒", "pose": "参考姿态的稳定防御站姿，双脚站稳，武器挡在身前。", "parts": ["head", "weight", "weapon"] },
+        { "name": "受冲击", "pose": "受到来自一侧的冲击，肩膀和上身向后缩，头后仰，武器因惯性向内收，后脚撑地。", "parts": ["face", "torso", "hand", "weight"] },
+        { "name": "回稳", "pose": "重心重新回到中间，上身直起，武器和手臂回到防御位置，衣摆尚在摆动。", "parts": ["weight", "foot", "weapon"] }
+      ]
+    },
+    {
+      "id": "hit_heavy",
+      "label": "重受击 · 倒地再起",
+      "category": "hit",
+      "summary": "3×3，不闭环；重击后仰、失衡、单膝跪地、撑起回稳。",
+      "grid": "3x3",
+      "loopClosure": false,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "防卫", "pose": "角色持武器保持警戒，肩部收紧。", "parts": ["head", "weight", "weapon"] },
+        { "name": "重击命中", "pose": "受到冲击，胸肩猛地后仰，双臂被震开，后脚退半步。", "parts": ["torso", "hand", "weight"] },
+        { "name": "失衡", "pose": "重心继续后移，上身后倾，武器下端拖向外侧。", "parts": ["weight", "leg", "weapon"] },
+        { "name": "下沉", "pose": "后腿弯曲，身体向下沉，准备用膝盖支撑。", "parts": ["leg", "weight"] },
+        { "name": "跪地", "pose": "单膝触地，躯干前倾，武器支地或横在身前。", "parts": ["leg", "foot", "weapon"] },
+        { "name": "撑起", "pose": "手臂和腿同时发力，头部抬起，重心开始上移。", "parts": ["head", "hand", "leg"] },
+        { "name": "起身", "pose": "身体抬到半高，后脚回收并落稳，武器抬回防御位置。", "parts": ["torso", "foot", "weapon"] },
+        { "name": "调整", "pose": "站起后肩膀仍然沉重，武器稍微下垂，做一次短促呼吸。", "parts": ["torso", "head", "weapon"] },
+        { "name": "重新戒备", "pose": "双脚站稳，武器就位，恢复可靠的防御姿态。", "parts": ["weight", "foot", "weapon"] }
+      ]
+    },
+    {
+      "id": "guard_loop",
+      "label": "格挡 · 小幅警戒",
+      "category": "defense",
+      "summary": "2×2，闭环；持盾或举武器保持小幅呼吸戒备。",
+      "grid": "2x2",
+      "loopClosure": true,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "基础戒备", "pose": "双脚分开，重心下沉，武器或盾牌挡在胸前，目视前方。", "parts": ["face", "weight", "weapon"] },
+        { "name": "轻轻下沉", "pose": "双膝微屈，肩膀略沉，防御手向前顶住，像抵挡一次轻压。", "parts": ["leg", "weight", "hand"] },
+        { "name": "回正", "pose": "重心回升，手臂放松一点，衣摆回落，回到起始之前。", "parts": ["torso", "hand", "weight"] }
+      ]
+    },
+    {
+      "id": "move_walk",
+      "label": "步行 · 原地循环（9 格）",
+      "category": "move",
+      "summary": "3×3，闭环；标准接触-下沉-经过-抬升，另一条腿在中段领先。",
+      "grid": "3x3",
+      "loopClosure": true,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "前脚接触", "pose": "前腿向行进方向迈出，后腿在后脚尖点地，双脚形成长步幅。", "parts": ["leg", "foot", "weight"] },
+        { "name": "前腿下沉", "pose": "重心压到前腿，前膝弯曲，骨盆最低，后脚跟抬起。", "parts": ["weight", "leg", "foot"] },
+        { "name": "后腿经过", "pose": "后腿抬离地面，膝盖弯曲经过身体下方；支撑腿伸直。", "parts": ["leg", "foot"] },
+        { "name": "后腿前摆", "pose": "抬起的后腿向前摆过支撑腿，脚仍离地，准备成为前脚。", "parts": ["leg", "foot"] },
+        { "name": "换腿接触", "pose": "另一条腿向前迈出，原先的前腿向后伸直，左右脚交换位置。", "parts": ["leg", "foot", "weight"] },
+        { "name": "前腿下沉", "pose": "新的前腿承重、弯曲，重心再次降低，后脚跟抬起。", "parts": ["weight", "leg", "foot"] },
+        { "name": "后腿经过", "pose": "新的后腿抬膝从身体下方通过，支撑腿伸直。", "parts": ["leg", "foot"] },
+        { "name": "后腿前摆", "pose": "这条腿继续向前摆过支撑腿，脚离地，准备回到第 1 格。", "parts": ["leg", "foot"] }
+      ]
+    },
+    {
+      "id": "move_run",
+      "label": "奔跑 · 原地循环",
+      "category": "move",
+      "summary": "3×3，闭环；更大步幅、前倾、腾空与摆臂。",
+      "grid": "3x3",
+      "loopClosure": true,
+      "stabilizeMotion": false,
+      "phases": [
+        { "name": "前脚着地", "pose": "前腿向前跨出着地，躯干前倾，后腿向后伸，手臂大幅反向摆动。", "parts": ["leg", "foot", "torso", "weight"] },
+        { "name": "深蹲缓冲", "pose": "前膝深屈承重，重心降到最低，后腿折叠收回。", "parts": ["leg", "weight"] },
+        { "name": "蹬离地面", "pose": "前腿发力蹬直，后腿向前折叠抬起，身体开始腾空。", "parts": ["leg", "foot", "weight"] },
+        { "name": "腾空前摆", "pose": "后腿大幅向前摆，膝盖抬高，双脚离开地面，身体前倾。", "parts": ["leg", "foot", "weight"] },
+        { "name": "另一脚落地", "pose": "摆到前方的腿成为新的前脚并接触地面，另一条腿落到身后。", "parts": ["foot", "leg", "weight"] },
+        { "name": "深蹲缓冲", "pose": "新的前膝深屈，重心下降，后腿折叠回收。", "parts": ["leg", "weight"] },
+        { "name": "蹬离地面", "pose": "前腿蹬直使身体腾起，后腿向前折叠，双臂交换前后。", "parts": ["leg", "foot", "hand"] },
+        { "name": "腾空前摆", "pose": "另一条腿高抬前摆，身体进入下一次着地前的腾空阶段。", "parts": ["leg", "foot", "weight"] }
+      ]
+    },
+    {
+      "id": "idle_breath",
+      "label": "待机 · 呼吸循环",
+      "category": "idle",
+      "summary": "3×3，闭环；双脚不动，只用胸肩、手、发丝和衣摆做细微呼吸。",
+      "grid": "3x3",
+      "loopClosure": true,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "基础站姿", "pose": "保持参考图的稳定持物姿态，双脚固定，脸部专注。", "parts": ["head", "face", "weight"] },
+        { "name": "吸气开始", "pose": "胸口和肩膀轻轻抬起，手臂与武器随呼吸微升。", "parts": ["torso", "hand", "weapon"] },
+        { "name": "吸气顶点", "pose": "躯干略挺，下巴微抬，披风和发丝边缘轻轻外扬。", "parts": ["head", "torso", "weapon"] },
+        { "name": "呼气开始", "pose": "肩膀放松下降，胸口回落，武器跟随前臂轻轻下沉。", "parts": ["torso", "hand", "weapon"] },
+        { "name": "呼气沉静", "pose": "重心保持居中，披风收拢，发丝回落。", "parts": ["weight", "torso"] },
+        { "name": "衣摆余摆", "pose": "身体轻微的反向回弹，披风和发丝因惯性再摆一下。", "parts": ["torso", "leg"] },
+        { "name": "回到中心", "pose": "肩膀重新对齐，双手和武器回到准备位置。", "parts": ["hand", "weapon", "weight"] },
+        { "name": "收束", "pose": "最后一点呼吸落下，姿态非常接近第 1 格，为回环留出顺畅过渡。", "parts": ["face", "head", "weapon"] }
+      ]
+    },
+    {
+      "id": "cast_release",
+      "label": "施法 · 蓄力与释放",
+      "category": "magic",
+      "summary": "3×3，不闭环；举杖、蓄力、释放、反作用和收势。",
+      "grid": "3x3",
+      "loopClosure": false,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "举杖起势", "pose": "双脚站稳，持杖手开始抬起，另一手自然平衡。", "parts": ["hand", "weapon", "weight"] },
+        { "name": "抬高", "pose": "武器抬到肩膀以上，肘部弯曲，胸口打开。", "parts": ["hand", "weapon", "torso"] },
+        { "name": "蓄力", "pose": "重心下沉，武器顶端稳定在最上方，双手集中力量，身体收紧。", "parts": ["weight", "hand", "weapon"] },
+        { "name": "临界", "pose": "即将释放，手腕和躯干微微前压，披风被气流向后带起。", "parts": ["torso", "hand", "weapon"] },
+        { "name": "释放", "pose": "武器向前推出，身体和肩臂完全伸展，动作方向清晰有力。", "parts": ["torso", "hand", "weapon"] },
+        { "name": "反作用", "pose": "释放后身体被力量反推，躯干稍后仰，披风和头发大量向后扬。", "parts": ["weight", "torso", "foot"] },
+        { "name": "回弹", "pose": "重心回到双脚之间，手臂放松，武器仍指向动作方向。", "parts": ["weight", "leg", "weapon"] },
+        { "name": "收势", "pose": "武器放下并收近身体，衣摆和发丝慢慢落回。", "parts": ["hand", "weapon", "torso"] },
+        { "name": "站定", "pose": "角色恢复稳定站姿，呼吸平复，目光仍看向前方。", "parts": ["head", "face", "weight"] }
+      ]
+    },
+    {
+      "id": "jump",
+      "label": "跳跃 · 起跳到落地",
+      "category": "jump",
+      "summary": "3×3，不闭环；默认关闭锚点稳定，保留真实垂直位移。",
+      "grid": "3x3",
+      "loopClosure": false,
+      "stabilizeMotion": false,
+      "phases": [
+        { "name": "站立准备", "pose": "双脚站稳，目视前方，手臂自然放在身体两侧。", "parts": ["head", "foot", "weight"] },
+        { "name": "下蹲", "pose": "双膝弯曲，重心明显下沉，双臂向后摆。", "parts": ["leg", "weight", "hand"] },
+        { "name": "蹬地", "pose": "双腿开始蹬直，脚尖推地，手臂向上向前摆。", "parts": ["leg", "foot", "hand"] },
+        { "name": "离地上升", "pose": "双脚刚离开地面，身体向上伸，膝盖收拢，披风下垂。", "parts": ["foot", "leg", "weight"] },
+        { "name": "最高点", "pose": "身体到达最高，双膝收起，上身自然前倾，手臂保持平衡。", "parts": ["weight", "leg", "torso"] },
+        { "name": "开始下落", "pose": "身体仍高但开始下落，双腿向下伸，脚准备着地。", "parts": ["foot", "leg", "weight"] },
+        { "name": "触地", "pose": "前脚或双脚接触地面，膝盖立刻弯曲缓冲，上身下沉。", "parts": ["foot", "leg", "weight"] },
+        { "name": "缓冲最低点", "pose": "双膝屈到最深，臀部下沉，双臂前伸保持平衡。", "parts": ["leg", "weight", "hand"] },
+        { "name": "恢复站立", "pose": "身体向上伸直回到平稳站姿，披风与发丝落下。", "parts": ["head", "weight", "foot"] }
+      ]
+    },
+    {
+      "id": "dodge_back",
+      "label": "后跃闪避",
+      "category": "move",
+      "summary": "3×3，不闭环；重心后撤、轻跃、落地缓冲；关闭锚点稳定以保留位移。",
+      "grid": "3x3",
+      "loopClosure": false,
+      "stabilizeMotion": false,
+      "phases": [
+        { "name": "警觉", "pose": "角色保持警戒站姿，目光锁定前方。", "parts": ["head", "face", "weapon"] },
+        { "name": "屈膝预压", "pose": "双膝弯曲，重心略下沉，准备向后发力。", "parts": ["leg", "weight"] },
+        { "name": "蹬地向后", "pose": "前脚蹬地，身体开始向后方移动，重心抬升。", "parts": ["foot", "weight", "torso"] },
+        { "name": "离地向后", "pose": "双脚短暂离地，身体向后上方舒展，手臂收近躯干。", "parts": ["foot", "weight", "hand"] },
+        { "name": "后跃顶点", "pose": "到达向后位移最高点，膝盖收起，衣摆前甩，身体紧凑。", "parts": ["weight", "leg", "torso"] },
+        { "name": "伸腿落地", "pose": "双腿向下向前伸，后脚先接近地面，准备吸收冲击。", "parts": ["leg", "foot", "weight"] },
+        { "name": "触地缓冲", "pose": "后脚接触地面、膝盖弯曲，重心迅速下沉。", "parts": ["foot", "leg", "weight"] },
+        { "name": "稳身", "pose": "前脚落稳，身体略前倾找回平衡，武器重新抬起。", "parts": ["foot", "torso", "weapon"] },
+        { "name": "戒备", "pose": "恢复完整的防御站姿，双脚站稳，披风落定。", "parts": ["head", "weight", "weapon"] }
+      ]
+    },
+    {
+      "id": "wave",
+      "label": "挥手 · 友好招呼",
+      "category": "emotion",
+      "summary": "2×2，不闭环；抬手、摆向一侧、摆回、放下。",
+      "grid": "2x2",
+      "loopClosure": false,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "抬手", "pose": "角色正面站立，一侧手臂抬到肩膀上方，手掌张开。", "parts": ["head", "hand", "weight"] },
+        { "name": "向左摆", "pose": "抬起的手腕连同前臂向一侧轻摆，身体和头部微微跟随，表情友善。", "parts": ["hand", "face", "torso"] },
+        { "name": "向右摆", "pose": "手腕和前臂摆回另一侧，肩膀放松，衣摆轻动。", "parts": ["hand", "torso", "weight"] },
+        { "name": "放下", "pose": "手臂自然放回身侧，恢复微笑站姿。", "parts": ["hand", "head", "weight"] }
+      ]
+    },
+    {
+      "id": "defeat",
+      "label": "倒地 · 力竭",
+      "category": "hit",
+      "summary": "3×3，不闭环；失力、屈膝、坐倒、侧倒、完全落地。",
+      "grid": "3x3",
+      "loopClosure": false,
+      "stabilizeMotion": false,
+      "phases": [
+        { "name": "硬撑", "pose": "角色低垂着头、肩膀垮下，武器勉强撑在身前。", "parts": ["head", "torso", "weapon"] },
+        { "name": "失力", "pose": "手臂松脱，身体向一侧倾斜，膝盖开始弯曲。", "parts": ["hand", "torso", "leg"] },
+        { "name": "屈膝", "pose": "双膝明显弯曲，重心快速下降，武器从手中滑落或拖到地上。", "parts": ["leg", "weight", "weapon"] },
+        { "name": "跪倒", "pose": "双膝或单膝触地，上身向前弯，一只手臂撑地。", "parts": ["leg", "hand", "weight"] },
+        { "name": "侧坐", "pose": "臀部着地，双腿折叠在身体一侧，躯干开始向后倒。", "parts": ["weight", "leg", "torso"] },
+        { "name": "向后倒", "pose": "背部和肩膀接近地面，双腿仍弯曲，手臂松开。", "parts": ["torso", "hand", "leg"] },
+        { "name": "完全倒地", "pose": "身体平躺或侧躺在地上，头与脚都落在同一地面高度，武器落在旁边。", "parts": ["head", "torso", "foot", "weapon"] },
+        { "name": "余动", "pose": "发丝和披风最后轻摆一下，手臂放松摊开，不再支撑身体。", "parts": ["hand", "torso", "head"] },
+        { "name": "静止", "pose": "角色保持倒地静止，碎发、披风和武器位置稳定。", "parts": ["head", "foot", "weapon"] }
+      ]
+    },
+    {
+      "id": "pickup",
+      "label": "拾取 · 弯腰拿取",
+      "category": "interaction",
+      "summary": "2×2，不闭环；下蹲伸手、抓取、提起、拿稳。",
+      "grid": "2x2",
+      "loopClosure": false,
+      "stabilizeMotion": true,
+      "phases": [
+        { "name": "下蹲伸手", "pose": "双膝弯曲，上身前倾，一只手向地面目标伸出，另一手保持平衡。", "parts": ["leg", "weight", "hand"] },
+        { "name": "抓取", "pose": "手指合拢抓住目标，肩膀略前探，视线落在手上。", "parts": ["face", "hand", "torso"] },
+        { "name": "提起", "pose": "腿部发力伸直，手把物品提到腰部附近，躯干直起。", "parts": ["leg", "hand", "weight"] },
+        { "name": "拿稳", "pose": "角色站直，把物品稳稳拿到身前并看向前方。", "parts": ["hand", "face", "weight"] }
+      ]
+    }
+  ]
+}
