@@ -36,7 +36,7 @@ pnpm dev
 
 选择委托模式，上传角色参考图（动作帧建议提供）并填写提示词，设置画幅、尺寸、透明底、闭环等选项后开始生成。真实生成通常需要 1–6 分钟并按供应商计费；完成后查看自动质检、逐帧确认效果，再下载整张精灵图或逐帧 ZIP。详细步骤见 [操作指南](./操作指南.md)。
 
-不想手动安装依赖，可以直接从 [Releases](https://github.com/likeChinaese/zhigengniao-yingye/releases/latest) 下载懒人包：解压后双击 `start.bat` 即可启动，仍需要本机已安装 Node.js 20+。懒人包已经包含运行依赖和 `拉取动作库资源.bat`，不含动作库素材本体、API Key 或用户成片。
+不想手动安装依赖，可以直接从 [Releases](https://github.com/likeChinaese/2d-sprite-generator-zhigengniao/releases/latest) 下载懒人包：解压后双击 `start.bat` 即可启动，仍需要本机已安装 Node.js 20+。懒人包已经包含运行依赖和 `拉取动作库资源.bat`，不含动作库素材本体、API Key 或用户成片。
 
 ### 拉取动作库资源
 
