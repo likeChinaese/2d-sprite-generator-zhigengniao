@@ -37,6 +37,34 @@
 - 当前批次 ≥2 项时右侧显示页签，切换页签同步切换画布、播放、FPS、胶片缩略图、规格、透明统计和下载内容；透明 PNG 自动切棋盘格。点击预览看整表，`Esc` 关闭。
 - 下载只针对当前激活页签：整张精灵图，或全部格子的逐帧 ZIP（闭环时包含末格首格副本；默认 `3×3` 为 9 张）。批量文件名带动作/方向 key。
 
+## 引擎 Atlas 导出
+
+结果区的“Atlas 包 · 引擎导出”打开导出面板，把当前激活页签的成片打成 ZIP：
+
+- `<资源名>/<资源名>.png`：成片原图（不重新编码）；
+- `<资源名>/<资源名>.atlas.json`：规范化 Atlas，固定包含帧坐标、逐帧时长、FPS、逐帧锚点与循环信息；
+- `<资源名>/<资源名>.tres`（Godot 4.3+）或 `<资源名>/<资源名>.plist`（Cocos2d-x 4.x / Cocos Creator 3.8），或仅 JSON；
+- `README.txt`：字段约定、对应引擎的接入步骤与限制。
+
+面板可改资源名（ASCII 字母/数字/`_`/`-`）、动画名、导出 FPS（1–60）、循环播放、锚点模式和 Godot 资源目录（默认 `res://sprites/<资源名>`）。FPS 默认取当前预览的 FPS 值；锚点默认按透明像素脚底检测，JPEG、无 alpha 或空帧回退到底边中心，也可选择统一底边中心或画面中心。面板提供首帧与锚点位置预览，历史记录恢复的成片同样可导出。
+
+**闭环与帧数**：`metadata.loopClosed` 且总格数 > 1 时，服务端复制到末格的首帧副本不会进入动画帧列表（`3×3` 导出 8 帧），这与预览播放序列 `getPlaybackOrder()` 一致；PNG 仍是完整 9 格。导出面板的 `loop` 可单独关闭，但不会把复制格加回播放列表。现有整图下载和逐帧 ZIP 的行为不变（逐帧 ZIP 闭环仍是 9 张）。
+
+**规范化 JSON `robin.atlas` v1**：
+
+- 顶层：`schema`、`version`、`image`（file/width/height/format/hasAlpha）、`anchorSpace: "normalized-top-left"`、`source`（rows/cols/loopClosure）、`frames`、`animations`。
+- `frames[<name>]`：`rect {x,y,w,h}`（像素，原点图集左上）、`sourceSize`、`trimmed`、`anchor {x,y}`（单帧内归一化，原点左上、y 向下；脚底触地点，不是 Sprite 的绘制原点）。
+- `animations[<name>]`：`fps`、`loop`、`loopMode: "forward"`、`totalDurationMs`、`frames: [{frame, durationMs}]`。`durationMs` 是权威帧时长；当前产品只有统一 FPS，所以各帧相等。
+- 不写提示词、供应商、模型、API Key 或时间戳，包内容只由成片与导出参数决定。
+
+**引擎映射**：
+
+- **Godot 4.3+**：`.tres` 是 `SpriteFrames`，每帧 `AtlasTexture.region` 对应 `rect`；`speed = fps`，帧 `duration` 为相对权重（统一帧率时为 `1.0`）。直接赋给 `AnimatedSprite2D.sprite_frames` 并播放动画名。**SpriteFrames 没有 pivot 字段**：逐帧锚点只存在 `.atlas.json`；统一锚点做法见包内 README（`centered = false`、`offset = Vector2(-anchor.x*frameW, -anchor.y*frameH)`）。关闭锚点稳定且逐帧锚点差异大时，需要自定义加载器按 JSON 设置 pivot。
+- **Cocos2d-x 4.x / Cocos Creator 3.8**：共用 TexturePacker 风格 `.plist`（format 3，贴图同目录）。帧 key 为 `<动画名>_NN.png`（如 `idle_01.png`）；`anchor` 由顶左归一化换算成 Cocos 的左下原点 `{x, 1-y}`。Creator 3.8 导入 plist+png 后为 `SpriteAtlas`；Cocos2d-x 用 `SpriteFrameCache::addSpriteFramesWithFile`。**plist 不承载 FPS 与 loop**：用 `.atlas.json` 的 `fps`/`loop`，README 提供 `Animation::setDelayPerUnit(1/fps)` / `setLoops` 片段；Creator 的 AnimationClip 需按包内说明新建，暂不生成 Creator 内部 `.anim`。
+- Godot 资源目录可改；导出的 `.tres` `ext_resource path` 是 `<目录>/<资源名>.png`，把资源目录放到该路径即可。Cocos plist 使用同目录相对贴图名，无需填路径。
+- 包内不包含第三方动作库或其他外部素材。
+- 验证情况：Godot 4.8 无界面模式已实测加载 `.tres`，读出 `SpriteFrames`、8 帧、`speed=12.0`、`loop=true`、`duration=1.0` 与正确 `AtlasTexture.region`；Cocos plist 经 `plistlib` 解析并与 JSON 的矩形/锚点逐帧核对。Cocos Creator 3.8 / Cocos2d-x 4.x 编辑器实机导入与 Creator `AnimationClip` 尚未在本机验证。
+
 ## 动作辅助
 
 - **动作模板 14 个**（`public/action-guides.json`，项目自建）：攻击、重击、轻受击、重受击、格挡、步行、奔跑、待机、施法、跳跃、后跃、挥手、倒地、拾取。含逐格相位和语义色块提示；套用只写提示词并调整画幅/闭环/锚点，不调用模型。单个委托在“动作导演台”操作，批量在每张卡的“动作参考”行操作。
@@ -123,6 +151,7 @@ app/
 ├── public/
 │   ├── index.html / styles.css
 │   ├── app.js                 页面状态、批量队列、预览、下载、历史、模型管理
+│   ├── atlas-export.js        规范化 Atlas、Godot .tres、Cocos .plist、锚点与 README 构建（纯函数）
 │   ├── result-store.js        IndexedDB 存取、哈希校验、持久存储申请
 │   ├── motion-qa.js           自动质检与锚点稳定（前后端共用）
 │   ├── action-guides.json     14 个动作模板
@@ -134,8 +163,8 @@ app/
 
 ## 测试
 
-- `node tests/run.mjs` 或 `pnpm test`：当前 **81 个 Node 用例**，不访问真实供应商、不消耗额度。覆盖布局与提示词、五项提示词选项、裁格/闭环/透明、frameSize 归一化、姿态双图、参考库全量读取（上游动作数量变化时仍兼容；未安装可选动作库时验证安全降级）、供应商合同（含 8 个 Wavespeed `/edit` 的参数白名单与上传缓存、可灵 `refer_image`、自定义 `image[]`）、Seedream 官方、302.ai、可灵官方与自定义网关常见错误的中文提示与诊断信息保留、生成链路、本地服务路由、IndexedDB 记录白名单与配额错误。
-- 浏览器冒烟（需本机 Chrome 与已安装依赖，全部用本地 mock）：`pnpm test:ui`（交互与批量）、`pnpm test:persistence`（IndexedDB 全链路，端口 8790）、`pnpm test:assist`（模板/参考库/候选/QA，8792）、`pnpm test:frame-size`（单帧尺寸，8798）、`pnpm test:models`（模型管理/密钥隔离，8799）。
+- `node tests/run.mjs` 或 `pnpm test`：当前 **91 个 Node 用例**，不访问真实供应商、不消耗额度。覆盖布局与提示词、五项提示词选项、裁格/闭环/透明、frameSize 归一化、姿态双图、参考库全量读取（上游动作数量变化时仍兼容；未安装可选动作库时验证安全降级）、供应商合同（含 8 个 Wavespeed `/edit` 的参数白名单与上传缓存、可灵 `refer_image`、自定义 `image[]`）、Seedream 官方、302.ai、可灵官方与自定义网关常见错误的中文提示与诊断信息保留、生成链路、本地服务路由、IndexedDB 记录白名单与配额错误。
+- 浏览器冒烟（需本机 Chrome 与已安装依赖，全部用本地 mock）：`pnpm test:ui`（交互与批量）、`pnpm test:persistence`（IndexedDB 全链路，端口 8790）、`pnpm test:assist`（模板/参考库/候选/QA，8792）、`pnpm test:frame-size`（单帧尺寸，8798）、`pnpm test:models`（模型管理/密钥隔离，8799）、`pnpm test:atlas`（Atlas 三格式下载与历史恢复导出，8796）。
 - 真实生成不进入自动测试，以免消耗额度；实测记录、请求摘要和成片不随仓库发布。
 
 ## 已知边界

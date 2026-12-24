@@ -1,6 +1,15 @@
 import { buildZip } from "./zip.js";
 import { analyzeSpriteMotion } from "./motion-qa.js";
 import {
+  atlasGodotTexturePath,
+  buildAtlasDocument,
+  buildAtlasTextFiles,
+  computeFootAnchor,
+  defaultAtlasAnimationName,
+  defaultAtlasAssetName,
+  isValidAtlasName
+} from "./atlas-export.js";
+import {
   listResults,
   putResult,
   getResultAsset,
@@ -93,6 +102,9 @@ for (const id of [
   "modelTabs", "modelFields", "modelList", "modelListCount", "modelProviderKicker",
   "modelProviderName", "modelProviderNote", "modelKeyLinkButton", "applyModelButton",
   "modelPanelHint"
+  , "downloadAtlasButton", "atlasOverlay", "atlasClose", "atlasAssetName", "atlasAnimationName",
+  "atlasFps", "atlasLoop", "atlasAnchorMode", "atlasResourcePathRow", "atlasResourcePath",
+  "atlasPreviewCanvas", "atlasSummary", "atlasHint", "atlasDownloadButton"
 ]) {
   el[id] = document.getElementById(id);
 }
@@ -162,6 +174,20 @@ const state = {
     clearing: false,
     notice: ""
   }
+};
+
+const atlasSession = {
+  taskId: null,
+  engine: "godot",
+  anchors: [],
+  autoResourceDir: "",
+  doc: null
+};
+
+const ATLAS_ENGINE_LABELS = {
+  godot: "Godot 4.3+",
+  cocos: "Cocos2d-x / Cocos Creator 3.8",
+  json: "通用 JSON"
 };
 
 /* ── small helpers ───────────────────────────────────────── */
@@ -330,6 +356,14 @@ function wireEvents() {
   el.previewCanvas.addEventListener("click", openSheetOverlay);
   el.downloadSheetButton.addEventListener("click", onDownloadSheet);
   el.downloadFramesButton.addEventListener("click", onDownloadFrames);
+  el.downloadAtlasButton.addEventListener("click", openAtlasExport);
+  el.atlasClose.addEventListener("click", closeAtlasExport);
+  el.atlasOverlay.addEventListener("click", (event) => {
+    if (event.target === el.atlasOverlay) closeAtlasExport();
+  });
+  el.atlasOverlay.addEventListener("input", onAtlasFieldChanged);
+  el.atlasOverlay.addEventListener("change", onAtlasFieldChanged);
+  el.atlasDownloadButton.addEventListener("click", onDownloadAtlas);
   el.retryButton.addEventListener("click", onRetry);
   el.resultTabs.addEventListener("click", onResultTabClick);
   el.filmFrames.addEventListener("click", onFilmFrameClick);
@@ -339,7 +373,8 @@ function wireEvents() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    if (!el.modelOverlay.classList.contains("hidden")) closeModelManager();
+    if (!el.atlasOverlay.classList.contains("hidden")) closeAtlasExport();
+    else if (!el.modelOverlay.classList.contains("hidden")) closeModelManager();
     else if (!el.sheetOverlay.classList.contains("hidden")) closeSheetOverlay();
     else if (!el.referenceOverlay.classList.contains("hidden")) closeReferenceLibrary();
   });
@@ -2501,6 +2536,7 @@ function updateDownloadControls(task) {
   const hasResult = Boolean(result);
   el.downloadSheetButton.disabled = !hasResult;
   el.downloadFramesButton.disabled = !hasResult;
+  el.downloadAtlasButton.disabled = !hasResult;
   if (!hasResult) return;
   const layout = getGridLayout(task.grid);
   const isJpeg = result.format === "jpeg";
@@ -2590,6 +2626,305 @@ async function onDownloadFrames() {
     setStatus(`已下载「${task.label}」${files.length} 张 ${format}（ZIP）。`, "success");
   } catch (error) {
     setStatus(`逐帧导出失败：${error.message}`, "error");
+  }
+}
+
+/* ── engine atlas export ─────────────────────────────────── */
+
+function getAtlasTask() {
+  const task = getActiveTask();
+  return task && task.status === "success" && task.result ? task : null;
+}
+
+function getSelectedAtlasEngine() {
+  const checked = el.atlasOverlay.querySelector('input[name="atlasEngine"]:checked');
+  return checked && checked.value in ATLAS_ENGINE_LABELS ? checked.value : "godot";
+}
+
+function setAtlasFieldInvalid(input, invalid) {
+  input.classList.toggle("is-invalid", Boolean(invalid));
+  if (invalid) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+}
+
+// The export uses the same alpha thresholds as motion-qa.js, but reads each
+// final cell from the displayed image so restored/old results also work.
+function collectAtlasAnchors(task) {
+  const layout = getGridLayout(task.grid);
+  const image = task.result.image;
+  const sourceWidth = image.naturalWidth || image.width;
+  const sourceHeight = image.naturalHeight || image.height;
+  const frameW = Math.floor(sourceWidth / layout.cols);
+  const frameH = Math.floor(sourceHeight / layout.rows);
+  if (frameW < 1 || frameH < 1) return [];
+  const canvas = document.createElement("canvas");
+  canvas.width = frameW;
+  canvas.height = frameH;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const anchors = [];
+  for (let index = 0; index < layout.frames; index += 1) {
+    const sx = (index % layout.cols) * frameW;
+    const sy = Math.floor(index / layout.cols) * frameH;
+    ctx.clearRect(0, 0, frameW, frameH);
+    ctx.drawImage(image, sx, sy, frameW, frameH, 0, 0, frameW, frameH);
+    try {
+      anchors.push(computeFootAnchor(ctx.getImageData(0, 0, frameW, frameH).data, frameW, frameH));
+    } catch {
+      anchors.push(null);
+    }
+  }
+  return anchors;
+}
+
+function openAtlasExport() {
+  const task = getAtlasTask();
+  if (!task) {
+    setStatus("当前页签暂无可导出的成片。", "error");
+    return;
+  }
+  const layout = getGridLayout(task.grid);
+  const fps = Math.min(60, Math.max(1, Number.parseInt(el.fpsInput.value, 10) || state.fps || 12));
+  const assetName = defaultAtlasAssetName(task.key, layout.key);
+  atlasSession.taskId = task.id;
+  atlasSession.doc = null;
+  atlasSession.anchors = collectAtlasAnchors(task);
+  atlasSession.autoResourceDir = `res://sprites/${assetName}`;
+  for (const radio of el.atlasOverlay.querySelectorAll('input[name="atlasEngine"]')) {
+    radio.checked = radio.value === atlasSession.engine;
+  }
+  el.atlasAssetName.value = assetName;
+  el.atlasAnimationName.value = defaultAtlasAnimationName(task.key);
+  el.atlasFps.value = String(fps);
+  el.atlasLoop.checked = Boolean(task.result.loopClosed && layout.frames > 1);
+  el.atlasLoop.disabled = layout.frames <= 1;
+  el.atlasAnchorMode.value = "auto";
+  el.atlasResourcePath.value = atlasSession.autoResourceDir;
+  el.atlasOverlay.classList.remove("hidden");
+  updateAtlasDialog();
+  el.atlasAssetName.focus();
+  el.atlasAssetName.select();
+}
+
+function closeAtlasExport() {
+  el.atlasOverlay.classList.add("hidden");
+  atlasSession.taskId = null;
+  atlasSession.doc = null;
+  atlasSession.anchors = [];
+}
+
+function onAtlasFieldChanged(event) {
+  const target = event.target;
+  if (target?.name === "atlasEngine") atlasSession.engine = target.value;
+  if (target === el.atlasAssetName) {
+    const oldAuto = atlasSession.autoResourceDir;
+    const nextAsset = el.atlasAssetName.value.trim();
+    const nextAuto = `res://sprites/${nextAsset}`;
+    if (!el.atlasResourcePath.value.trim() || el.atlasResourcePath.value.trim() === oldAuto) {
+      el.atlasResourcePath.value = nextAuto;
+    }
+    atlasSession.autoResourceDir = nextAuto;
+  }
+  updateAtlasDialog();
+}
+
+function buildCurrentAtlasDocument() {
+  const task = getAtlasTask();
+  if (!task) return { inputs: null, error: "当前没有可导出的成片。" };
+  const layout = getGridLayout(task.grid);
+  const image = task.result.image;
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  const assetName = el.atlasAssetName.value.trim();
+  const animationName = el.atlasAnimationName.value.trim();
+  const fps = Number(el.atlasFps.value);
+  const engine = getSelectedAtlasEngine();
+  const anchorMode = el.atlasAnchorMode.value;
+  const loopClosure = Boolean(task.result.loopClosed && layout.frames > 1);
+  const inputs = {
+    task,
+    layout,
+    assetName,
+    animationName,
+    fps,
+    engine,
+    anchorMode,
+    loopClosure,
+    assetValid: isValidAtlasName(assetName),
+    animationValid: isValidAtlasName(animationName),
+    fpsValid: Number.isInteger(fps) && fps >= 1 && fps <= 60
+  };
+  let error = "";
+  if (!inputs.assetValid) error = "资源名需以字母或数字开头，只能使用字母、数字、_、-（最多 48 个字符）。";
+  else if (!inputs.animationValid) error = "动画名需以字母或数字开头，只能使用字母、数字、_、-（最多 48 个字符）。";
+  else if (!inputs.fpsValid) error = "导出 FPS 必须是 1–60 的整数。";
+  if (error) return { inputs, error };
+  const extension = task.result.format === "jpeg" ? "jpg" : "png";
+  const hasAlpha = task.result.format === "png" && task.result.metadata?.alphaAvailable !== false;
+  let atlasDoc;
+  try {
+    atlasDoc = buildAtlasDocument({
+      layout: { rows: layout.rows, cols: layout.cols },
+      image: {
+        file: `${assetName}.${extension}`,
+        width,
+        height,
+        format: task.result.format === "jpeg" ? "jpeg" : "png",
+        hasAlpha
+      },
+      animationName,
+      fps,
+      loop: el.atlasLoop.checked,
+      loopClosure,
+      anchorMode,
+      frameAnchors: atlasSession.anchors
+    });
+  } catch (buildError) {
+    return { inputs, error: buildError.message || String(buildError) };
+  }
+  let resourceError = "";
+  if (engine === "godot") {
+    const resourceDir = el.atlasResourcePath.value.trim();
+    if (!resourceDir) resourceError = "Godot 资源目录不能为空。";
+    else {
+      try {
+        atlasGodotTexturePath(atlasDoc, resourceDir);
+      } catch (pathError) {
+        resourceError = pathError.message || String(pathError);
+      }
+    }
+  }
+  return { inputs, doc: atlasDoc, resourceError };
+}
+
+function drawAtlasPreview(task, atlasDoc) {
+  const canvas = el.atlasPreviewCanvas;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!atlasDoc) return;
+  const firstName = Object.keys(atlasDoc.frames)[0];
+  const frame = atlasDoc.frames[firstName];
+  if (!frame) return;
+  const image = task.result.image;
+  const size = Math.min(canvas.width, canvas.height) - 28;
+  const offset = Math.floor((canvas.width - size) / 2);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(image, frame.rect.x, frame.rect.y, frame.rect.w, frame.rect.h, offset, offset, size, size);
+  ctx.strokeStyle = "rgba(244, 214, 155, 0.35)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(offset + 0.5, offset + 0.5, size - 1, size - 1);
+  const anchorX = offset + frame.anchor.x * size;
+  const anchorY = offset + frame.anchor.y * size;
+  ctx.strokeStyle = "#f3c57b";
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(anchorX - 7, anchorY);
+  ctx.lineTo(anchorX + 7, anchorY);
+  ctx.moveTo(anchorX, anchorY - 7);
+  ctx.lineTo(anchorX, anchorY + 7);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(anchorX, anchorY, 4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#f3c57b";
+  ctx.beginPath();
+  ctx.arc(anchorX, anchorY, 1.6, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function updateAtlasDialog() {
+  const built = buildCurrentAtlasDocument();
+  const inputs = built.inputs;
+  const engine = inputs?.engine || getSelectedAtlasEngine();
+  setVisible(el.atlasResourcePathRow, engine === "godot");
+  if (inputs) {
+    setAtlasFieldInvalid(el.atlasAssetName, !inputs.assetValid);
+    setAtlasFieldInvalid(el.atlasAnimationName, !inputs.animationValid);
+    setAtlasFieldInvalid(el.atlasFps, !inputs.fpsValid);
+  }
+  setAtlasFieldInvalid(el.atlasResourcePath, engine === "godot" && Boolean(built.resourceError));
+  const task = inputs?.task || getAtlasTask();
+  const error = built.error || built.resourceError || "";
+  if (!built.doc || !task) {
+    atlasSession.doc = null;
+    el.atlasSummary.textContent = "";
+    el.atlasHint.className = "atlas-hint is-error";
+    el.atlasHint.textContent = error || "当前没有可导出的成片。";
+    el.atlasDownloadButton.disabled = true;
+    drawAtlasPreview(task, null);
+    return;
+  }
+  const atlasDoc = built.doc;
+  atlasSession.doc = atlasDoc;
+  const [animationName, animation] = Object.entries(atlasDoc.animations)[0];
+  const gridFrames = inputs.layout.frames;
+  const exportedFrames = animation.frames.length;
+  const skipped = gridFrames - exportedFrames;
+  const detected = inputs.anchorMode === "auto"
+    ? atlasSession.anchors.slice(0, exportedFrames).filter(Boolean).length
+    : exportedFrames;
+  const fallbackAnchors = inputs.anchorMode === "auto" ? exportedFrames - detected : 0;
+  const anchorLabel = inputs.anchorMode === "auto"
+    ? `脚底中心（自动识别 ${detected}/${exportedFrames} 帧）`
+    : inputs.anchorMode === "bottom" ? "底边中心 (0.5, 1.0)" : "画面中心 (0.5, 0.5)";
+  el.atlasSummary.textContent = [
+    `${inputs.layout.rows} 行 × ${inputs.layout.cols} 列 · ${skipped > 0 ? `图集 ${gridFrames} 格 → 动画 ${exportedFrames} 帧（末格首帧副本已排除）` : `动画 ${exportedFrames} 帧`}`,
+    `${animation.fps} FPS · ${animation.frames[0].durationMs} ms/帧 · 总长 ${animation.totalDurationMs} ms`,
+    `动画名 ${animationName} · 锚点 ${anchorLabel}`
+  ].join("\n");
+  const hints = [];
+  let hintClass = "is-ok";
+  if (error) {
+    hints.push(error);
+    hintClass = "is-error";
+  }
+  if (inputs.anchorMode === "auto" && fallbackAnchors > 0) {
+    hints.push(`有 ${fallbackAnchors} 帧无法识别脚底（JPEG、无透明通道或空帧），已回退为底边中心。`);
+    if (hintClass !== "is-error") hintClass = "is-warn";
+  }
+  if (inputs.loopClosure) {
+    hints.push(`闭环末格是第 1 帧副本，未进入动画帧列表；PNG 仍保留全部 ${gridFrames} 格。`);
+  }
+  if (engine === "godot") hints.push("Godot SpriteFrames 不含逐帧 pivot；锚点写入 atlas.json，README 提供统一锚点接法。");
+  else if (engine === "cocos") hints.push("Cocos plist 不承载 FPS 与 loop；它们保留在 atlas.json 与 README 接入说明中。");
+  el.atlasHint.className = `atlas-hint ${hintClass}`;
+  el.atlasHint.textContent = hints.join("\n");
+  el.atlasDownloadButton.disabled = Boolean(error);
+  drawAtlasPreview(task, atlasDoc);
+}
+
+async function onDownloadAtlas() {
+  const task = getAtlasTask();
+  if (!task) {
+    setStatus("当前页签暂无可导出的成片。", "error");
+    return;
+  }
+  const built = buildCurrentAtlasDocument();
+  if (!built.doc || built.error || built.resourceError) {
+    updateAtlasDialog();
+    return;
+  }
+  const engine = built.inputs.engine;
+  try {
+    const textFiles = buildAtlasTextFiles(built.doc, {
+      engine,
+      godotResourceDir: el.atlasResourcePath.value.trim()
+    });
+    if (!task.result.finalSheetBlob) throw new Error("成片原图数据不可用。");
+    const pngBytes = new Uint8Array(await task.result.finalSheetBlob.arrayBuffer());
+    const encoder = new TextEncoder();
+    const files = [{ name: `${built.inputs.assetName}/${built.doc.image.file}`, data: pngBytes }];
+    for (const file of textFiles) {
+      files.push({ name: `${built.inputs.assetName}/${file.name}`, data: encoder.encode(file.text) });
+    }
+    const zipBlob = buildZip(files);
+    const zipUrl = URL.createObjectURL(zipBlob);
+    triggerDownload(zipUrl, `${built.inputs.assetName}-atlas-${engine}.zip`);
+    window.setTimeout(() => URL.revokeObjectURL(zipUrl), 30000);
+    setStatus(`已下载「${task.label}」Atlas 包（${ATLAS_ENGINE_LABELS[engine]}）。`, "success");
+  } catch (error) {
+    setStatus(`Atlas 导出失败：${error.message || String(error)}`, "error");
+    el.atlasHint.className = "atlas-hint is-error";
+    el.atlasHint.textContent = `Atlas 导出失败：${error.message || String(error)}`;
   }
 }
 

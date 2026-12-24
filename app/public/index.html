@@ -479,6 +479,9 @@
             <button id="downloadFramesButton" class="download-ghost" type="button" disabled>
               <span>↓</span><span id="downloadFramesLabel">逐帧 PNG · ZIP</span><em id="downloadFramesBadge">9 张</em>
             </button>
+            <button id="downloadAtlasButton" class="download-ghost download-atlas" type="button" disabled>
+              <span>↓</span><span>Atlas 包 · 引擎导出</span><em>JSON</em>
+            </button>
           </div>
 
           <div class="spec-strip hidden" id="specStrip">
@@ -566,6 +569,77 @@
             <p id="referencePreviewMeta">点击任意动作查看逐帧播放。</p>
             <button id="referencePoseButton" class="reference-pose-btn" type="button" disabled>用此姿态图（将作为第二张图发送）</button>
             <small>参考库来自 sprite-action-studio / sprite-action-library，仅供姿态与节奏学习。</small>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- engine atlas export -->
+    <div id="atlasOverlay" class="reference-overlay atlas-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="atlasTitle">
+      <div class="atlas-dialog">
+        <button id="atlasClose" class="sheet-close" type="button" aria-label="关闭 Atlas 导出">×</button>
+        <header class="atlas-head">
+          <div>
+            <span class="assist-kicker">ATLAS DELIVERY <i>·</i> 引擎图集</span>
+            <h2 id="atlasTitle">导出 Atlas 包</h2>
+          </div>
+          <p>包内固定包含成片 PNG 与规范化 atlas.json，再按目标引擎附带 .tres 或 .plist。不包含提示词与密钥。</p>
+        </header>
+        <div class="atlas-body">
+          <div class="atlas-form">
+            <fieldset class="atlas-engines" id="atlasEngineGroup">
+              <legend>目标引擎</legend>
+              <label class="atlas-engine-option">
+                <input type="radio" name="atlasEngine" value="godot" checked />
+                <span><strong>Godot 4.3+</strong><small>SpriteFrames · .tres</small></span>
+              </label>
+              <label class="atlas-engine-option">
+                <input type="radio" name="atlasEngine" value="cocos" />
+                <span><strong>Cocos2d-x / Creator</strong><small>图集 · .plist</small></span>
+              </label>
+              <label class="atlas-engine-option">
+                <input type="radio" name="atlasEngine" value="json" />
+                <span><strong>仅规范化 JSON</strong><small>自定义加载器</small></span>
+              </label>
+            </fieldset>
+            <div class="atlas-fields">
+              <label class="atlas-field">
+                <span>资源名</span>
+                <input id="atlasAssetName" type="text" autocomplete="off" spellcheck="false" maxlength="48" placeholder="sprite-idle-3x3" />
+              </label>
+              <label class="atlas-field">
+                <span>动画名</span>
+                <input id="atlasAnimationName" type="text" autocomplete="off" spellcheck="false" maxlength="48" placeholder="idle" />
+              </label>
+              <label class="atlas-field">
+                <span>导出 FPS</span>
+                <input id="atlasFps" type="number" min="1" max="60" step="1" inputmode="numeric" />
+              </label>
+              <label class="atlas-field">
+                <span>锚点</span>
+                <select id="atlasAnchorMode">
+                  <option value="auto">脚底中心（自动）</option>
+                  <option value="bottom">底边中心 (0.5, 1.0)</option>
+                  <option value="center">画面中心 (0.5, 0.5)</option>
+                </select>
+              </label>
+              <label class="atlas-check">
+                <input id="atlasLoop" type="checkbox" />
+                <span>循环播放（animation.loop）</span>
+              </label>
+              <label class="atlas-field atlas-resource-field" id="atlasResourcePathRow">
+                <span>Godot 资源目录</span>
+                <input id="atlasResourcePath" type="text" autocomplete="off" spellcheck="false" placeholder="res://sprites/sprite-idle-3x3" />
+              </label>
+            </div>
+          </div>
+          <aside class="atlas-preview">
+            <div class="atlas-canvas-wrap">
+              <canvas id="atlasPreviewCanvas" width="240" height="240" aria-label="第一帧与锚点位置预览"></canvas>
+            </div>
+            <p id="atlasSummary"></p>
+            <p id="atlasHint" class="atlas-hint" role="status"></p>
+            <button id="atlasDownloadButton" class="download-primary atlas-download-button" type="button" disabled>下载 Atlas 包 (.zip)</button>
           </aside>
         </div>
       </div>

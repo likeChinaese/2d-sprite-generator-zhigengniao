@@ -11,7 +11,8 @@
     "test:persistence": "node tests/persistence-smoke.mjs",
     "test:assist": "node tests/assist-smoke.mjs",
     "test:models": "node tests/model-manager-smoke.mjs",
-    "test:frame-size": "node tests/frame-size-smoke.mjs"
+    "test:frame-size": "node tests/frame-size-smoke.mjs",
+    "test:atlas": "node tests/atlas-smoke.mjs"
   },
   "engines": {
     "node": ">=20"

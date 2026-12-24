@@ -14,3 +14,4 @@ import "./pose-reference.test.mjs";
 import "./reference-library.test.mjs";
 import "./providers.test.mjs";
 import "./frame-size.test.mjs";
+import "./atlas-export.test.mjs";
