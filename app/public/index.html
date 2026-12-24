@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="知更鸟影业 · 梦境制片厂：本地运行的角色精灵表生成工具。" />
-    <title>知更鸟影业 · 梦境制片厂</title>
+    <meta name="description" content="知更鸟影业 · 适合个人游戏开发者的精灵动画生成器：本地运行的精灵图站点。" />
+    <title>知更鸟影业 · 适合个人游戏开发者的精灵动画生成器</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -40,7 +40,7 @@
           </svg>
           <div class="brand-copy">
             <div class="brand-cn">知更鸟影业</div>
-            <div class="brand-en">ROBIN PICTURES <i></i> DREAM ATELIER</div>
+            <div class="brand-en">ROBIN PICTURES <i></i> SPRITE ANIMATION</div>
           </div>
         </div>
 
@@ -62,7 +62,7 @@
       </header>
 
       <!-- ── hero ──────────────────────────────────────────── -->
-      <section class="hero" aria-label="知更鸟影业 · 梦境制片厂">
+      <section class="hero" aria-label="知更鸟影业 · 适合个人游戏开发者的精灵动画生成器">
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="eyebrow-rule"></span>
@@ -99,7 +99,7 @@
               <circle cx="56" cy="56" r="54" fill="#0c0c25" stroke="#e2bd78" stroke-opacity="0.55" />
               <circle cx="56" cy="56" r="46" fill="none" stroke="#e8c580" stroke-opacity="0.35" stroke-dasharray="1 4" />
               <text fill="#efd498" font-family="Cinzel, serif" font-size="8.1" letter-spacing="2.05">
-                <textPath href="#sealCircle" startOffset="4%">ROBIN PICTURES · DREAM ATELIER ·</textPath>
+                <textPath href="#sealCircle" startOffset="4%">ROBIN PICTURES · SPRITE ANIMATION ·</textPath>
               </text>
               <path d="M56 35l4.5 16.5L77 56l-16.5 4.5L56 77l-4.5-16.5L35 56l16.5-4.5z" fill="none" stroke="#f5ddb0" stroke-width="1.2" />
               <circle cx="56" cy="56" r="4.3" fill="#f5ddb0" />
@@ -342,7 +342,7 @@
             <p id="statusText" class="status" role="status" aria-live="polite"><i></i><span>就绪</span></p>
             <button id="generateButton" class="generate-btn" type="button">
               <span class="gen-icon">✦</span>
-              <span class="gen-label" id="generateLabel">启幕 · 生成精灵表</span>
+              <span class="gen-label" id="generateLabel">启幕 · 生成精灵图</span>
               <span class="gen-trail" id="generateTrail">GENERATE →</span>
             </button>
             <div class="cta-meta">
@@ -404,7 +404,7 @@
             <span class="music-note n2" aria-hidden="true">♫</span>
             <span class="music-note n3" aria-hidden="true">♪</span>
 
-            <canvas id="previewCanvas" class="stage-canvas" width="640" height="640" role="img" aria-label="角色帧预览" title="点击查看整张精灵表" hidden></canvas>
+            <canvas id="previewCanvas" class="stage-canvas" width="640" height="640" role="img" aria-label="角色帧预览" title="点击查看整张精灵图" hidden></canvas>
 
             <div class="scene-caption hidden" id="sceneCaption">
               <span class="scene-kicker">NOW SHOWING</span>
@@ -474,7 +474,7 @@
 
           <div class="download-row hidden" id="downloadRow">
             <button id="downloadSheetButton" class="download-primary" type="button" disabled>
-              <span>↓</span><span id="downloadSheetLabel">下载精灵表 · PNG</span>
+              <span>↓</span><span id="downloadSheetLabel">下载精灵图 · PNG</span>
             </button>
             <button id="downloadFramesButton" class="download-ghost" type="button" disabled>
               <span>↓</span><span id="downloadFramesLabel">逐帧 PNG · ZIP</span><em id="downloadFramesBadge">9 张</em>
@@ -528,10 +528,10 @@
     </div>
 
     <!-- full sprite-sheet modal -->
-    <div id="sheetOverlay" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="整张精灵表预览">
+    <div id="sheetOverlay" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="整张精灵图预览">
       <div class="sheet-dialog">
         <button id="sheetClose" class="sheet-close" type="button" aria-label="关闭预览">×</button>
-        <img id="sheetOverlayImg" alt="整张精灵表" />
+        <img id="sheetOverlayImg" alt="整张精灵图" />
         <div class="sheet-info">
           <span id="sheetOverlayBadge" class="showcase-overlay-badge"></span>
           <span id="sheetOverlayTitle" class="showcase-overlay-prompt"></span>

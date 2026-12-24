@@ -977,7 +977,7 @@ function updateGenerateUI() {
       el.generateLabel.textContent = `试镜 · 生成 ${state.candidateCount} 版候选`;
       el.generateTrail.textContent = `GENERATE ${state.candidateCount} →`;
     } else {
-      el.generateLabel.textContent = "启幕 · 生成精灵表";
+      el.generateLabel.textContent = "启幕 · 生成精灵图";
       el.generateTrail.textContent = "GENERATE →";
     }
     return;
@@ -1879,7 +1879,7 @@ async function onGenerate() {
       if (getActiveTask()?.id === task.id) refreshActivePanel();
       setStatus(
         newTasks.length === 1
-          ? "正在生成精灵表，请保持页面开启…"
+          ? "正在生成精灵图，请保持页面开启…"
           : `正在生成「${task.label}」 ${index + 1} / ${newTasks.length}…`,
         "running"
       );
@@ -2505,7 +2505,7 @@ function updateDownloadControls(task) {
   const layout = getGridLayout(task.grid);
   const isJpeg = result.format === "jpeg";
   const format = isJpeg ? "JPEG" : "PNG";
-  el.downloadSheetLabel.textContent = `下载精灵表 · ${format}`;
+  el.downloadSheetLabel.textContent = `下载精灵图 · ${format}`;
   el.downloadFramesLabel.textContent = `逐帧 ${format} · ZIP`;
   el.downloadFramesBadge.textContent = `${layout.frames} 张`;
 }
@@ -2538,7 +2538,7 @@ async function onDownloadSheet() {
     return;
   }
   triggerDownload(result.finalSheetUrl, sheetDownloadName(task));
-  setStatus(`已下载「${task.label}」精灵表 ${task.result.format === "jpeg" ? "JPEG" : "PNG"}。`, "success");
+  setStatus(`已下载「${task.label}」精灵图 ${task.result.format === "jpeg" ? "JPEG" : "PNG"}。`, "success");
 }
 
 async function buildFrameFiles(task) {
@@ -3773,7 +3773,7 @@ function openSheetOverlay() {
   if (!task || task.status !== "success" || !result) return;
   const layout = getGridLayout(task.grid);
   el.sheetOverlayImg.src = result.finalSheetUrl;
-  el.sheetOverlayImg.alt = `${task.label}整张精灵表`;
+  el.sheetOverlayImg.alt = `${task.label}整张精灵图`;
   el.sheetOverlayBadge.textContent = `${task.label} · ${layout.key.replace("x", "×")} · ${layout.frames} 格`;
   el.sheetOverlayTitle.textContent = task.prompt;
   setVisible(el.sheetOverlay, true);

@@ -194,7 +194,7 @@ assert.doesNotMatch(await page.$eval("#historyEmpty", (node) => node.className),
 assert.match(await page.$eval("#resultTabs", (node) => node.className), /hidden/);
 assert.doesNotMatch(await page.$eval("#emptyState", (node) => node.className), /hidden/);
 assert.equal(await page.$eval("#lightingToggle", (node) => node.disabled), true);
-assert.equal(await text("#generateLabel"), "启幕 · 生成精灵表");
+assert.equal(await text("#generateLabel"), "启幕 · 生成精灵图");
 assert.equal(await page.$eval("#statusText", (node) => node.innerText.trim()), "就绪");
 assert.equal(await page.evaluate(() => document.fonts.check('16px "Noto Serif SC"') && document.fonts.check('16px "Cinzel"')), true);
 assert.equal(await page.evaluate(() => document.body.innerText.includes("星夜歌者") || document.body.innerText.includes("月下回眸") || document.body.innerText.includes("银河咏叹")), false);

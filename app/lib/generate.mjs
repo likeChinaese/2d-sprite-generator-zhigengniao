@@ -192,7 +192,7 @@ export async function generateSpriteSheet({
       return failure(502, "No image URL in sprite result", { warnings });
     }
     try {
-      rawSheetBuffer = await downloadBuffer(rawSpriteUrl, "生成精灵表");
+      rawSheetBuffer = await downloadBuffer(rawSpriteUrl, "生成精灵图");
     } catch (error) {
       return failure(502, error.message, { warnings, stage: "download", requestId: providerCall.requestId });
     }
@@ -206,7 +206,7 @@ export async function generateSpriteSheet({
     try {
       await onRawBuffer(rawSheetBuffer);
     } catch (error) {
-      warnings.push(`原始精灵表本地备份失败：${error.message}`);
+      warnings.push(`原始精灵图本地备份失败：${error.message}`);
     }
   }
 
