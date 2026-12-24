@@ -130,7 +130,7 @@ app/
 
 ## 测试
 
-- `node tests/run.mjs` 或 `pnpm test`：当前 **67 个 Node 用例**，不访问真实供应商、不消耗额度。覆盖布局与提示词、五项提示词选项、裁格/闭环/透明、frameSize 归一化、姿态双图、参考库 145 条、供应商合同（含 8 个 Wavespeed `/edit` 的参数白名单与上传缓存、可灵 `refer_image`、自定义 `image[]`）、生成链路、本地服务路由、IndexedDB 记录白名单与配额错误。
+- `node tests/run.mjs` 或 `pnpm test`：当前 **67 个 Node 用例**，不访问真实供应商、不消耗额度。覆盖布局与提示词、五项提示词选项、裁格/闭环/透明、frameSize 归一化、姿态双图、参考库 145 条（未安装可选动作库时验证安全降级）、供应商合同（含 8 个 Wavespeed `/edit` 的参数白名单与上传缓存、可灵 `refer_image`、自定义 `image[]`）、生成链路、本地服务路由、IndexedDB 记录白名单与配额错误。
 - 浏览器冒烟（需本机 Chrome 与已安装依赖，全部用本地 mock）：`pnpm test:ui`（交互与批量）、`pnpm test:persistence`（IndexedDB 全链路，端口 8790）、`pnpm test:assist`（模板/参考库/候选/QA，8792）、`pnpm test:frame-size`（单帧尺寸，8798）、`pnpm test:models`（模型管理/密钥隔离，8799）。
 - 真实生成不进入自动测试，以免消耗额度；实测记录、请求摘要和成片不随仓库发布。
 
