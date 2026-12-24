@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title Robin Pictures - Sprite Animation Generator
+title Robin Pictures - Sprite Generator
 
 set "ROOT=%~dp0"
 set "PROJECT=%ROOT%app"
