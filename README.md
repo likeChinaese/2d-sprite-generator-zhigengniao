@@ -24,9 +24,9 @@ pnpm dev
 
 不想手动安装依赖，可以直接从 [Releases](https://github.com/likeChinaese/zhigengniao-yingye/releases/latest) 下载懒人包：解压后双击 `start.bat` 即可启动，仍需要本机已安装 Node.js 20+。懒人包已经包含运行依赖，不含动作库、API Key 或用户成片。
 
-### 更新代码
+### 拉取动作库资源
 
-Windows 用户可双击根目录的 `拉取仓库更新.bat`：脚本会先打开 CMD 并显示拉取目标，按 Enter 后才开始从 GitHub 拉取 `main` 分支。当前目录是 Git 仓库时执行安全更新；如果只下载了脚本，则会把仓库克隆到脚本旁的 `知更鸟影业` 文件夹。检测到未提交修改、分支不是 `main` 或仓库来源不匹配时会停止，不会强制覆盖本地文件。
+动作库资源是可选内容，不随本项目公开仓库分发。Windows 用户可双击根目录的 `拉取动作库资源.bat`：脚本会先打开 CMD 并显示来源和目标，按 Enter 后才从上游的 [hunmer/sprite-action-library](https://github.com/hunmer/sprite-action-library) 克隆或更新资源到本项目的 `动作库资源/` 文件夹。首次会自动克隆，以后再次运行会安全更新 `main` 分支。需要本机有 Git for Windows 和网络；检测到目录不是动作库仓库、来源不匹配或存在未提交修改时会停止，不会强制覆盖现有文件。
 
 真实生成会按供应商计费，一次通常需要 1–6 分钟。自动测试使用本地 mock，不会调用真实供应商或消耗额度：
 

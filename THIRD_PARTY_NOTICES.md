@@ -70,9 +70,12 @@
 不应将其作为开源素材公开再分发：
 
 - `动作库资源/` —— 该目录的 `README.md` 说明其来自
-  [hunmer/sprite-action-studio](https://github.com/hunmer/sprite-action-studio)。
-  核对时上游仓库未声明许可证。公开仓库使用 `.gitignore` 排除该目录，应用在
-  缺少它时按“参考库不可用”正常降级。请先取得许可，再决定是否单独分发。
+  [hunmer/sprite-action-library](https://github.com/hunmer/sprite-action-library)
+  （关联项目 [hunmer/sprite-action-studio](https://github.com/hunmer/sprite-action-studio)）。
+  核对时上游仓库未声明许可证。公开仓库使用 `.gitignore` 排除该目录，不随仓库
+  或懒人包分发；应用在缺少它时按“参考库不可用”正常降级。Windows 用户可通过
+  `拉取动作库资源.bat` 从上游公开仓库下载到本地使用，该脚本不改变上游的许可
+  状态，也不构成再分发授权。请先取得许可，再决定是否单独分发这些素材。
 - 根目录旧版 ZIP 懒人包包含上述动作库资源，因此同样暂不公开；待取得许可或
   重新制作不含该资源的懒人包后再发布。公开的 Release 懒人包从公开源码和
   运行依赖重新制作，不包含该动作库资源。

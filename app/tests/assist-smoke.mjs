@@ -143,22 +143,19 @@ try {
 
   // Browse the full library, filter, animate a selection. The old text-only
   // "仅追加节奏文字" action must be gone; the pose-image action is the only one.
+  const libraryResponse = await fetch(`${BASE}/api/reference-library`);
+  assert.equal(libraryResponse.status, 200);
+  const library = await libraryResponse.json();
+  assert.equal(library.available, true);
+  const totalActions = library.totalActions;
+  assert.ok(totalActions >= 146);
   await page.click("#openReferenceLibraryButton");
   await page.waitForFunction(() => !document.querySelector("#referenceOverlay").classList.contains("hidden"));
-  await page.waitForFunction(() => document.querySelectorAll("#referenceGrid .reference-card").length === 145, { timeout: 15000 });
-  assert.match(await page.$eval("#referenceCount", (node) => node.textContent), /145 \/ 145/);
+  await page.waitForFunction((count) => document.querySelectorAll("#referenceGrid .reference-card").length === count, { timeout: 15000 }, totalActions);
+  assert.ok((await page.$eval("#referenceCount", (node) => node.textContent)).includes(`${totalActions} / ${totalActions}`));
   assert.deepEqual(
     Object.fromEntries(await page.$$eval("#referenceSkeletonSelect option", (nodes) => nodes.filter((node) => node.value).map((node) => [node.value, node.textContent]))),
-    {
-      "64px_chibi_2h": "参考:64px 二头身Q版奔跑动作（8）",
-      "64px_3h": "参考:64px 三头身综合动作·战斗/跳跃/骑乘（100）",
-      "256px_hd_chibi": "参考:256px 高清Q版枪战与移动·手枪/步行/奔跑（7）",
-      "64px_6h_f": "参考:64px 六头身女性步行/奔跑（6）",
-      "64px_chibi_f": "参考:64px Q版女性步行/奔跑（6）",
-      "64px_chibi_mini": "参考:64px 超迷你素体步行/奔跑（6）",
-      "256px_hd_chibi_f": "参考:256px 高清Q版女性步行/奔跑（6）",
-      "256px_hd_7h_f": "参考:256px 高清七头身女性步行/奔跑（6）"
-    }
+    Object.fromEntries(library.skeletons.map((skeleton) => [skeleton.id, `${skeleton.referenceNote}（${skeleton.actions.length}）`]))
   );
   await page.select("#referenceSkeletonSelect", "64px_chibi_2h");
   await page.waitForFunction(() => document.querySelectorAll("#referenceGrid .reference-card").length === 8);
@@ -166,7 +163,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#referencePreviewTitle").textContent === "奔跑·斜右下");
   assert.match(await page.$eval("#referencePreviewMeta", (node) => node.textContent), /^参考:64px 二头身Q版奔跑动作 · 6 帧 · 10 FPS/);
   await page.select("#referenceSkeletonSelect", "");
-  await page.waitForFunction(() => document.querySelectorAll("#referenceGrid .reference-card").length === 145);
+  await page.waitForFunction((count) => document.querySelectorAll("#referenceGrid .reference-card").length === count, {}, totalActions);
   await setValue(page, "#referenceSearchInput", "手枪");
   await page.waitForFunction(() => document.querySelectorAll("#referenceGrid .reference-card").length >= 1);
   assert.match(await page.$eval("#referenceGrid", (node) => node.innerText), /手枪/);
@@ -181,7 +178,7 @@ try {
   assert.equal(refState.promptHasHint, false);
   await page.click("#referenceClose");
   assert.equal(await page.$eval("#referenceOverlay", (node) => node.classList.contains("hidden")), true);
-  console.log("PASS reference library exposes all 145 actions, filters and previews; text-only append action is removed");
+  console.log(`PASS reference library exposes all ${totalActions} actions, filters and previews; text-only append action is removed`);
 
   // Batch modes hide the large single-mode director and give every action card its own compact guide row.
   await page.click('[data-mode="actions"]');
