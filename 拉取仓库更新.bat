@@ -6,7 +6,8 @@ title 知更鸟影业 - 拉取仓库更新
 set "REPO_URL=https://github.com/likeChinaese/zhigengniao-yingye.git"
 set "ROOT=%~dp0"
 set "TARGET=%ROOT%知更鸟影业"
-set "WORK=%ROOT%"
+set "BASE=%ROOT:~0,-1%"
+set "WORK=%BASE%"
 cd /d "%ROOT%"
 
 echo ============================================================
@@ -49,7 +50,7 @@ if not defined GIT_EXE goto no_git
 for %%I in ("%GIT_EXE%") do set "GIT_BIN_DIR=%%~dpI"
 set "PATH=%GIT_BIN_DIR%;%PATH%"
 
-if /i not "%WORK%"=="%ROOT%" goto pull_existing
+if /i not "%WORK%"=="%BASE%" goto pull_existing
 if exist "%ROOT%.git\" goto pull_existing
 if exist "%TARGET%\*" goto clone_exists
 echo.
