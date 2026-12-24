@@ -46,10 +46,11 @@ if not defined GIT_EXE if exist "%ProgramFiles%\Git\cmd\git.exe" set "GIT_EXE=%P
 if not defined GIT_EXE if exist "%ProgramFiles(x86)%\Git\cmd\git.exe" set "GIT_EXE=%ProgramFiles(x86)%\Git\cmd\git.exe"
 if not defined GIT_EXE if exist "%LOCALAPPDATA%\Programs\Git\cmd\git.exe" set "GIT_EXE=%LOCALAPPDATA%\Programs\Git\cmd\git.exe"
 if not defined GIT_EXE goto no_git
-for %%I in ("%GIT_EXE%") do set "GIT_DIR=%%~dpI"
-set "PATH=%GIT_DIR%;%PATH%"
+for %%I in ("%GIT_EXE%") do set "GIT_BIN_DIR=%%~dpI"
+set "PATH=%GIT_BIN_DIR%;%PATH%"
 
-if /i "%WORK%"=="%TARGET%" goto pull_existing
+if /i not "%WORK%"=="%ROOT%" goto pull_existing
+if exist "%ROOT%.git\" goto pull_existing
 if exist "%TARGET%\*" goto clone_exists
 echo.
 echo 正在克隆公开仓库，请稍候...
