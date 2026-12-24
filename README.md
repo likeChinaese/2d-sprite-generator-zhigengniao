@@ -22,7 +22,7 @@ pnpm dev
 
 打开 <http://127.0.0.1:8787>，在右上角“生图引擎”中填写自己的 API Key 并设为生图模型。Windows 在安装依赖后也可双击根目录的 `start.bat` 启动。
 
-不想手动安装依赖，可以直接从 [Releases](https://github.com/likeChinaese/zhigengniao-yingye/releases/latest) 下载懒人包：解压后双击 `start.bat` 即可启动，仍需要本机已安装 Node.js 20+。懒人包已经包含运行依赖，不含动作库、API Key 或用户成片。
+不想手动安装依赖，可以直接从 [Releases](https://github.com/likeChinaese/zhigengniao-yingye/releases/latest) 下载懒人包：解压后双击 `start.bat` 即可启动，仍需要本机已安装 Node.js 20+。懒人包已经包含运行依赖和 `拉取动作库资源.bat`，不含动作库素材本体、API Key 或用户成片。
 
 ### 拉取动作库资源
 
