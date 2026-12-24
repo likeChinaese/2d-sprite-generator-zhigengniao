@@ -465,6 +465,6 @@ if (isMainModule()) {
 
   const server = createAppServer();
   server.listen(port, HOST, () => {
-    console.log(`Robin Pictures · Sprite Generator running on http://${HOST}:${port}`);
+    console.log(`Robin Pictures · AI Sprite Sheet Generator running on http://${HOST}:${port}`);
   });
 }

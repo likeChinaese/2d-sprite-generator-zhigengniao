@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title Robin Pictures - Sprite Generator
+title Robin Pictures - AI Sprite Sheet Generator
 
 set "ROOT=%~dp0"
 set "PROJECT=%ROOT%app"
